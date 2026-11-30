@@ -51,15 +51,18 @@
   // (kể cả chủ web) đều được bù cấp tương ứng.
   const EXP_PER_VOTE = 10;
   const EXP_PER_COMMENT_ITEM = 15;
-  // Danh hiệu theo cảnh giới tu tiên cho vui: càng vote/bình luận càng "đột phá".
-  const LEVEL_TITLES = ["", "🌿 Luyện Khí", "🧱 Trúc Cơ", "💊 Kim Đan", "👶 Nguyên Anh",
-    "🔥 Hóa Thần", "🌀 Luyện Hư", "💪 Hợp Thể", "🏔️ Đại Thừa", "⚡ Độ Kiếp", "🌌 Chân Tiên"];
+  // Cảnh giới tu tiên: mỗi cảnh giới gồm 5 cấp (tầng 1-5), đủ 5 cấp mới đột phá
+  // sang cảnh giới kế. Lên cấp chậm: EXP cần cho mỗi cấp tăng dần khá nhanh.
+  const REALMS = [["🌿", "Luyện Khí"], ["🧱", "Trúc Cơ"], ["💊", "Kim Đan"], ["👶", "Nguyên Anh"],
+    ["🔥", "Hóa Thần"], ["🌀", "Luyện Hư"], ["💪", "Hợp Thể"], ["🏔️", "Đại Thừa"], ["⚡", "Độ Kiếp"],
+    ["🌌", "Chân Tiên"], ["🌠", "Địa Tiên"], ["☁️", "Thiên Tiên"], ["🌟", "Kim Tiên"],
+    ["♾️", "Đại La Kim Tiên"], ["🌙", "Chuẩn Thánh"], ["🌞", "Thánh Nhân"]];
   let commentItemCounts = {};
   let commentTotalCounts = {};
 
   function levelNeed(level) {
     let need = 0;
-    for (let l = 2; l <= level; l++) need += 50 + (l - 2) * 40;
+    for (let l = 2; l <= level; l++) need += 60 + (l - 2) * 50;
     return need;
   }
 
@@ -68,9 +71,15 @@
     while (exp >= levelNeed(level + 1)) level++;
     const cur = levelNeed(level);
     const next = levelNeed(level + 1);
+    const realmIndex = Math.min(REALMS.length - 1, Math.floor((level - 1) / 5));
+    const [emoji, realm] = REALMS[realmIndex];
+    const stage = ((level - 1) % 5) + 1;
+    const nextRealm = REALMS[Math.min(REALMS.length - 1, realmIndex + 1)];
     return {
-      level, exp, cur, next,
-      title: LEVEL_TITLES[Math.min(level, LEVEL_TITLES.length - 1)],
+      level, exp, cur, next, realm, emoji, stage,
+      title: emoji + " " + realm + " · tầng " + stage,
+      breakthroughNext: stage === 5,
+      nextRealmName: nextRealm[0] + " " + nextRealm[1],
       progress: Math.min(1, Math.max(0, (exp - cur) / (next - cur)))
     };
   }
@@ -1204,11 +1213,20 @@
       </div>`;
     };
     const myLevel = levelOf(viewerAuth.localId);
+    try {
+      const seen = Number(localStorage.getItem("soricia.my.level.seen") || 0);
+      if (seen && myLevel.level > seen && Math.floor((seen - 1) / 5) < Math.floor((myLevel.level - 1) / 5)) {
+        toast("⚡ ĐỘT PHÁ! Bạn đã tiến vào cảnh giới " + myLevel.emoji + " " + myLevel.realm + "!");
+      }
+      if (myLevel.level !== seen) localStorage.setItem("soricia.my.level.seen", String(myLevel.level));
+    } catch (e) { /* bỏ qua nếu không lưu được */ }
     box.innerHTML = `
       <div class="level-box">
         <div class="level-head"><span class="lv-badge">Lv.${myLevel.level}</span><b>${esc(myLevel.title)}</b><span class="level-exp">${myLevel.exp} EXP</span></div>
         <div class="hist-bar level-bar"><span style="width:${Math.round(myLevel.progress * 100)}%"></span></div>
-        <p class="my-row-sub">Còn ${myLevel.next - myLevel.exp} EXP nữa là lên Lv.${myLevel.level + 1} · Vote +${EXP_PER_VOTE} EXP/phiếu · Bình luận đầu tiên ở mỗi bài +${EXP_PER_COMMENT_ITEM} EXP</p>
+        <p class="my-row-sub">${myLevel.breakthroughNext
+          ? "⚡ Còn " + (myLevel.next - myLevel.exp) + " EXP nữa là <b>ĐỘT PHÁ</b> lên " + esc(myLevel.nextRealmName) + "!"
+          : "Còn " + (myLevel.next - myLevel.exp) + " EXP nữa là lên Lv." + (myLevel.level + 1)} · Vote +${EXP_PER_VOTE} EXP/phiếu · Bình luận đầu tiên ở mỗi bài +${EXP_PER_COMMENT_ITEM} EXP</p>
         <div class="my-actions">
           <a class="btn btn-ghost" href="profile.html?u=${esc(viewerAuth.localId)}" target="_blank" rel="noopener">👤 Trang cá nhân của bạn</a>
           <button type="button" class="btn btn-ghost" data-copy-profile="${esc(viewerAuth.localId)}">🔗 Copy link cá nhân</button>
