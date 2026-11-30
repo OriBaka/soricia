@@ -45,6 +45,57 @@
   let managerVisible = OWNER_MODE || (new URLSearchParams(window.location.search).get("admin") !== null && new URLSearchParams(window.location.search).get("admin") !== "0");
   let ratings = {};
   let animeRatings = {};
+  // Kinh nghiệm: vote +10 EXP/phiếu; bình luận +15 EXP cho bình luận ĐẦU TIÊN
+  // trên mỗi mục (bình luận thêm ở cùng mục không tính nữa, tránh cày EXP).
+  // EXP được tính thẳng từ dữ liệu phiếu/bình luận sẵn có nên mọi tài khoản cũ
+  // (kể cả chủ web) đều được bù cấp tương ứng.
+  const EXP_PER_VOTE = 10;
+  const EXP_PER_COMMENT_ITEM = 15;
+  const LEVEL_TITLES = ["", "🌱 Mới đến", "🎧 Thính giả", "🎵 Người nghe trung thành",
+    "💿 Người sành điệu", "🔥 Tai nghe vàng", "⚡ Chuyên gia bình chọn", "🌟 Nhà phê bình",
+    "💎 Gu âm nhạc đỉnh", "👑 Huyền thoại", "🚀 Đại huyền thoại"];
+  let commentItemCounts = {};
+  let commentTotalCounts = {};
+
+  function levelNeed(level) {
+    let need = 0;
+    for (let l = 2; l <= level; l++) need += 50 + (l - 2) * 40;
+    return need;
+  }
+
+  function levelFromExp(exp) {
+    let level = 1;
+    while (exp >= levelNeed(level + 1)) level++;
+    const cur = levelNeed(level);
+    const next = levelNeed(level + 1);
+    return {
+      level, exp, cur, next,
+      title: LEVEL_TITLES[Math.min(level, LEVEL_TITLES.length - 1)],
+      progress: Math.min(1, Math.max(0, (exp - cur) / (next - cur)))
+    };
+  }
+
+  function recomputeCommentStats() {
+    const items = {};
+    const totals = {};
+    Object.entries(commentsByItem).forEach(([key, entries]) => {
+      (entries || []).forEach((comment) => {
+        if (!comment.uid) return;
+        totals[comment.uid] = (totals[comment.uid] || 0) + 1;
+        (items[comment.uid] || (items[comment.uid] = new Set())).add(key);
+      });
+    });
+    commentTotalCounts = totals;
+    commentItemCounts = Object.fromEntries(Object.entries(items).map(([uid, set]) => [uid, set.size]));
+  }
+
+  function expOf(uid) {
+    return (voterCounts[uid] || 0) * EXP_PER_VOTE
+      + (commentItemCounts[uid] || 0) * EXP_PER_COMMENT_ITEM;
+  }
+
+  function levelOf(uid) { return levelFromExp(expOf(uid)); }
+
   let voterCounts = {};
   let voterKindCounts = {};
   let voteHistogram = {};
@@ -803,6 +854,7 @@
           .sort((a, b) => String(a.at || "").localeCompare(String(b.at || "")));
       });
       commentsByItem = next;
+      recomputeCommentStats();
       renderAll();
       if (activeComment) renderComments();
     } catch (e) { /* giữ danh sách đã có nếu lỗi mạng */ }
@@ -849,7 +901,7 @@
         const time = Number.isFinite(when.getTime()) ? when.toLocaleString("vi-VN") : "";
         const own = viewerSignedIn() && comment.uid === viewerAuth.localId;
         return `<div class="comment-item">
-          <div class="comment-meta"><span><span class="comment-author${isOwnerEmail(email) ? " is-owner" : ""}">${esc(shownName)}</span>${isOwnerEmail(email) ? ` <span class="comment-owner-tag">Chủ web</span>` : ""} · ${esc(time)}</span>
+          <div class="comment-meta"><span><a class="comment-author${isOwnerEmail(email) ? " is-owner" : ""}" href="profile.html?u=${esc(comment.uid || "")}" title="Xem trang cá nhân">${esc(shownName)}</a>${isOwnerEmail(email) ? ` <span class="comment-owner-tag">Chủ web</span>` : ""} <span class="lv-chip">Lv.${levelOf(comment.uid).level}</span> · ${esc(time)}</span>
             ${own ? `<button type="button" data-delete-comment="${esc(comment.id)}">Xoá</button>` : ""}
           </div>
           <p>${esc(comment.text)}</p>
@@ -1134,6 +1186,7 @@
       return `<div class="my-row${isMe ? " is-me" : ""}">
         <span class="voter-medal">${medals[i]}</span>
         <span class="my-row-title">${esc(name)}${isMe ? " (Bạn)" : ""}</span>
+        <span class="lv-chip">Lv.${levelOf(uid).level}</span>
         <span class="my-community">${count} phiếu</span>
       </div>`;
     };
@@ -1150,7 +1203,17 @@
         <button type="button" class="my-del" data-my-del="${esc(comment.id)}" data-key="${esc(comment.key)}">Xoá</button>
       </div>`;
     };
+    const myLevel = levelOf(viewerAuth.localId);
     box.innerHTML = `
+      <div class="level-box">
+        <div class="level-head"><span class="lv-badge">Lv.${myLevel.level}</span><b>${esc(myLevel.title)}</b><span class="level-exp">${myLevel.exp} EXP</span></div>
+        <div class="hist-bar level-bar"><span style="width:${Math.round(myLevel.progress * 100)}%"></span></div>
+        <p class="my-row-sub">Còn ${myLevel.next - myLevel.exp} EXP nữa là lên Lv.${myLevel.level + 1} · Vote +${EXP_PER_VOTE} EXP/phiếu · Bình luận đầu tiên ở mỗi bài +${EXP_PER_COMMENT_ITEM} EXP</p>
+        <div class="my-actions">
+          <a class="btn btn-ghost" href="profile.html?u=${esc(viewerAuth.localId)}" target="_blank" rel="noopener">👤 Trang cá nhân của bạn</a>
+          <button type="button" class="btn btn-ghost" data-copy-profile="${esc(viewerAuth.localId)}">🔗 Copy link cá nhân</button>
+        </div>
+      </div>
       <div class="my-stats">
         <span>🎵 Đã vote <b>${songEntries.length}</b> bài hát (TB ${avgOf(songEntries)})</span>
         <span>🎬 Đã vote <b>${animeEntries.length}</b> anime (TB ${avgOf(animeEntries)})</span>
@@ -1394,6 +1457,26 @@
         input.remove();
       }
       toast("Đã copy link chia sẻ.");
+    } catch (e) {
+      window.prompt("Copy link này:", url);
+    }
+  }
+
+  async function copyProfileLink(uid) {
+    const url = window.location.origin + window.location.pathname.replace(/[^/]*$/, "")
+      + "profile.html?u=" + encodeURIComponent(uid);
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(url);
+      } else {
+        const input = document.createElement("textarea");
+        input.value = url;
+        document.body.appendChild(input);
+        input.select();
+        document.execCommand("copy");
+        input.remove();
+      }
+      toast("Đã copy link trang cá nhân.");
     } catch (e) {
       window.prompt("Copy link này:", url);
     }
@@ -2883,6 +2966,8 @@
     if (myBackdrop) myBackdrop.addEventListener("click", closeMyModal);
     const myContent = $("#my-content");
     if (myContent) myContent.addEventListener("click", (e) => {
+      const cp = e.target.closest("[data-copy-profile]");
+      if (cp) { copyProfileLink(cp.dataset.copyProfile); return; }
       const del = e.target.closest("[data-my-del]");
       if (del) { deleteMyComment(del.dataset.key, del.dataset.myDel); return; }
       const go = e.target.closest("[data-my-goto]");
