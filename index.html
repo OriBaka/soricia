@@ -10,14 +10,14 @@
   <meta property="og:url" content="https://oribaka.github.io/soricia/">
   <meta name="theme-color" content="#0b0c12">
   <title>Soricia — Khám phá & chấm điểm nhạc</title>
-  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=66">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=67">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/style.css?v=66">
-  <script src="data/data.js?v=66"></script>
-  <script src="data/config.js?v=66"></script>
-  <script src="assets/js/app.js?v=66" defer></script>
+  <link rel="stylesheet" href="assets/css/style.css?v=67">
+  <script src="data/data.js?v=67"></script>
+  <script src="data/config.js?v=67"></script>
+  <script src="assets/js/app.js?v=67" defer></script>
 </head>
 <body data-page="music">
   <a class="skip-link" href="#main">Chuyển đến nội dung</a>
@@ -290,8 +290,10 @@
       </div>
       <button class="link-btn" id="account-forgot" type="button">Quên mật khẩu?</button>
       <div class="account-change" id="account-name-wrap" hidden>
-        <div class="field"><label for="account-display-name">Tên hiển thị</label><input id="account-display-name" type="text" maxlength="30" placeholder="Tên mọi người thấy khi bạn bình luận" autocomplete="off" data-nofill readonly></div>
-        <button class="btn btn-ghost" id="account-save-name" type="button">Lưu tên hiển thị</button>
+        <div class="field" id="account-name-field"><label for="account-display-name">Biệt danh</label><input id="account-display-name" type="text" maxlength="30" placeholder="Tên mọi người thấy khi bạn bình luận" autocomplete="off" data-nofill readonly></div>
+        <button class="btn btn-ghost" id="account-save-name" type="button">Đặt biệt danh</button>
+        <p class="account-name-current" id="account-name-current" hidden></p>
+        <p class="account-note">Biệt danh chỉ đặt được 1 lần, không trùng với người khác và hiện chưa đổi được — chọn kỹ nhé. Sau này web sẽ có thẻ đổi tên.</p>
       </div>
       <div class="account-change" id="account-merge-wrap" hidden>
         <div class="field"><label for="merge-email">Gộp phiếu từ tài khoản khác</label><input id="merge-email" type="email" placeholder="Email tài khoản cũ" autocomplete="off" data-nofill readonly></div>

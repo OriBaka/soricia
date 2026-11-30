@@ -563,6 +563,7 @@
     if (nameWrap) nameWrap.hidden = !viewerSignedIn() && !owner;
     const mergeWrap = $("#account-merge-wrap");
     if (mergeWrap) mergeWrap.hidden = !viewerSignedIn() && !owner;
+    renderNameState();
     const reclaimWrap = $("#account-reclaim-wrap");
     if (reclaimWrap) reclaimWrap.hidden = !owner;
     renderReclaimList();
@@ -595,8 +596,74 @@
       if (data && typeof data.name === "string" && data.name.trim()) {
         viewerAuth.displayName = data.name.trim();
         saveViewerAuth();
+        ensureNameClaim(viewerAuth.displayName);
       }
     } catch (e) { /* chưa có hồ sơ hoặc lỗi mạng: bỏ qua */ }
+  }
+
+  // Biệt danh chỉ đặt 1 lần và không được trùng: tên được "xí chỗ" trong
+  // names/{khoá} = uid. Khoá gập dấu tiếng Việt nên "Minh Nhật" và "Minh Nhat"
+  // cũng tính là trùng, tránh giả mạo gây nhầm lẫn.
+  function nameKey(name) {
+    return fold(name).replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+  }
+
+  async function claimDisplayName(name) {
+    const key = nameKey(name);
+    if (!key) throw new Error("Biệt danh chưa hợp lệ. Dùng chữ, số, khoảng trắng hoặc dấu . _ - nhé.");
+    const token = await ensureViewerToken();
+    const check = await fetch(firebaseUrl("names/" + encodeURIComponent(key)));
+    const holder = check.ok ? await check.json() : null;
+    if (holder && holder !== viewerAuth.localId) {
+      throw new Error("Biệt danh này đã có người dùng rồi. Chọn tên khác nhé.");
+    }
+    if (holder !== viewerAuth.localId) {
+      const put = await fetch(firebaseUrl("names/" + encodeURIComponent(key), token), {
+        method: "PUT", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(viewerAuth.localId)
+      });
+      if (!put.ok) {
+        const again = await fetch(firebaseUrl("names/" + encodeURIComponent(key)));
+        const now = again.ok ? await again.json() : null;
+        if (now && now !== viewerAuth.localId) {
+          throw new Error("Biệt danh này đã có người dùng rồi. Chọn tên khác nhé.");
+        }
+        throw new Error("HTTP " + put.status);
+      }
+    }
+    viewerAuth.displayName = name;
+    saveViewerAuth();
+    voterNames[viewerAuth.localId] = name;
+    await saveViewerProfile();
+  }
+
+  // Người đã có biệt danh từ trước khi có tính năng khoá: tự xí chỗ bổ sung, lỗi thì bỏ qua.
+  async function ensureNameClaim(name) {
+    try {
+      const key = nameKey(name);
+      if (!key) return;
+      const res = await fetch(firebaseUrl("names/" + encodeURIComponent(key)));
+      const holder = res.ok ? await res.json() : null;
+      if (holder) return;
+      const token = await ensureViewerToken();
+      await fetch(firebaseUrl("names/" + encodeURIComponent(key), token), {
+        method: "PUT", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(viewerAuth.localId)
+      });
+    } catch (e) { /* bỏ qua */ }
+  }
+
+  function renderNameState() {
+    const field = $("#account-name-field");
+    const btn = $("#account-save-name");
+    const cur = $("#account-name-current");
+    const name = viewerSignedIn() ? (viewerAuth.displayName || "") : "";
+    if (field) field.hidden = !!name;
+    if (btn) btn.hidden = !!name;
+    if (cur) {
+      cur.hidden = !name;
+      cur.innerHTML = name ? "Biệt danh của bạn: <b>" + esc(name) + "</b> 🔒" : "";
+    }
   }
 
   async function migrateAnonymousVotes() {
@@ -669,6 +736,7 @@
     } catch (e) {
       problem = e.message;
     }
+    applyViewerUi();
     return { moved, problem };
   }
 
@@ -2924,19 +2992,23 @@
 
     $("#account-save-name").addEventListener("click", async () => {
       if (!viewerSignedIn()) return;
+      if (viewerAuth.displayName) { renderNameState(); return; }
       const input = $("#account-display-name");
       const name = String(input.value || "").trim().replace(/\s+/g, " ");
-      if (!name) { accountStatus("Nhập tên hiển thị bạn muốn dùng nhé."); return; }
-      if (name.length > 30) { accountStatus("Tên hiển thị tối đa 30 ký tự."); return; }
-      viewerAuth.displayName = name;
-      saveViewerAuth();
-      voterNames[viewerAuth.localId] = name;
-      applyViewerUi();
+      if (!name) { accountStatus("Nhập biệt danh bạn muốn dùng nhé."); return; }
+      if (name.length < 2) { accountStatus("Biệt danh cần ít nhất 2 ký tự."); return; }
+      if (name.length > 30) { accountStatus("Biệt danh tối đa 30 ký tự."); return; }
+      if (!/^[\p{L}\p{N} _.-]+$/u.test(name)) { accountStatus("Biệt danh chỉ dùng chữ, số, khoảng trắng hoặc dấu . _ - nhé."); return; }
+      accountStatus("");
       try {
-        await saveViewerProfile();
-        accountStatus("Đã lưu tên hiển thị \"" + name + "\". Từ giờ bình luận và bảng vinh danh sẽ hiện tên này.", "success");
+        await claimDisplayName(name);
+        applyViewerUi();
+        accountStatus("Đã đặt biệt danh \"" + name + "\" — biệt danh đã khoá, hiện chưa đổi được. Bình luận và bảng vinh danh sẽ hiện tên này.", "success");
       } catch (e) {
-        accountStatus("Đã đặt tên trên máy này, nhưng chưa lưu được lên máy chủ. Bình luận vẫn hiện tên mới; thử lại sau nếu muốn đồng bộ.");
+        applyViewerUi();
+        accountStatus(/HTTP 401|HTTP 403/i.test(e.message)
+          ? "Tính năng biệt danh chưa sẵn sàng trên máy chủ. Thử lại sau nhé."
+          : e.message);
       }
       if (activeComment) renderComments();
     });
