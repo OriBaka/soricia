@@ -52,6 +52,57 @@
     };
   }
 
+  function storedAuth() {
+    for (const key of ["soricia.viewer.auth.v1", "soricia.auth"]) {
+      try {
+        const raw = JSON.parse(localStorage.getItem(key) || "null");
+        if (raw && raw.idToken && raw.localId) return { key, ...raw };
+      } catch (e) { /* bỏ qua */ }
+    }
+    return null;
+  }
+
+  async function freshToken(auth) {
+    if (auth.expiresAt && auth.expiresAt - 60000 > Date.now()) return auth.idToken;
+    const res = await fetch("https://identitytoolkit.googleapis.com/v1/accounts:refreshToken?key=" + encodeURIComponent(CONFIG.authApiKey || ""), {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ grant_type: "refresh_token", refresh_token: auth.refreshToken })
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !(data.id_token || data.idToken)) throw new Error("Phiên đăng nhập đã hết hạn. Đăng nhập lại trên trang chính nhé.");
+    const updated = {
+      ...auth,
+      idToken: data.id_token || data.idToken,
+      refreshToken: data.refresh_token || data.refreshToken || auth.refreshToken,
+      expiresAt: Date.now() + (Number(data.expires_in || data.expiresIn) || 3600) * 1000
+    };
+    try { localStorage.setItem(auth.key, JSON.stringify(updated)); } catch (e) { /* bỏ qua */ }
+    return updated.idToken;
+  }
+
+  // Thu ảnh về vuông 128x128 JPEG nhẹ (~10-25KB) để lưu thẳng vào hồ sơ.
+  function fileToAvatarDataUrl(file) {
+    return new Promise((resolve, reject) => {
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        try {
+          const size = 128;
+          const canvas = document.createElement("canvas");
+          canvas.width = size; canvas.height = size;
+          const ctx = canvas.getContext("2d");
+          const scale = Math.max(size / img.width, size / img.height);
+          const w = img.width * scale, h = img.height * scale;
+          ctx.drawImage(img, (size - w) / 2, (size - h) / 2, w, h);
+          URL.revokeObjectURL(url);
+          resolve(canvas.toDataURL("image/jpeg", 0.85));
+        } catch (e) { reject(e); }
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("Không đọc được ảnh này.")); };
+      img.src = url;
+    });
+  }
+
   async function fetchJson(path) {
     const res = await fetch(FB + "/" + path + ".json");
     if (!res.ok) return null;
@@ -75,6 +126,17 @@
     if (!uid) { status.textContent = "Link thiếu mã người dùng. Quay lại trang chính nhé."; return; }
     if (!FB) { status.textContent = "Trang chưa kết nối được dữ liệu. Thử lại sau nhé."; return; }
 
+    const me = storedAuth();
+    const isMine = !!(me && me.localId === uid);
+    let avatar = await fetchJson("users/" + encodeURIComponent(uid) + "/avatar");
+    if (!avatar && isMine) {
+      try {
+        const token = await freshToken(me);
+        const res = await fetch(FB + "/users/" + encodeURIComponent(uid) + "/avatar.json?auth=" + encodeURIComponent(token));
+        if (res.ok) avatar = await res.json();
+      } catch (e) { /* chưa có avatar thì thôi */ }
+    }
+    const hasAvatar = typeof avatar === "string" && avatar.startsWith("data:image/");
     const [nameRaw, votes, comments] = await Promise.all([
       fetchJson("users/" + encodeURIComponent(uid) + "/name"),
       fetchJson("votes"),
@@ -160,7 +222,7 @@
     card.innerHTML = `
       <div class="profile-head">
         <span class="profile-avatar-wrap frame-${Math.min(level.realmIndex, 10)}" title="Khung avatar cảnh giới ${esc(level.realm)}">
-          <span class="profile-avatar" style="--c1:${c1};--c2:${c2}">${esc(initial)}</span>
+          <span class="profile-avatar" style="--c1:${c1};--c2:${c2}">${hasAvatar ? `<img class="profile-avatar-img" src="${esc(avatar)}" alt="Avatar của ${esc(name)}">` : esc(initial)}</span>
         </span>
         <div class="profile-id">
           <h1>${esc(name)}${ownerUid === uid ? ' <span class="comment-owner-tag">Chủ web</span>' : ""}</h1>
@@ -169,6 +231,12 @@
           <p class="my-row-sub">${level.breakthroughNext
             ? "⚡ Còn " + (level.next - level.exp) + " EXP nữa là <b>ĐỘT PHÁ</b> lên " + esc(level.nextRealmName) + "!"
             : "Còn " + (level.next - level.exp) + " EXP nữa là lên Lv." + (level.level + 1)}</p>
+          ${isMine ? `<div class="avatar-actions">
+            <label class="btn btn-ghost" for="avatar-file">🖼 Đổi avatar</label>
+            <input id="avatar-file" type="file" accept="image/*" hidden>
+            <button type="button" class="btn btn-ghost" id="avatar-remove" ${hasAvatar ? "" : "hidden"}>Xoá avatar</button>
+          </div>
+          <p class="avatar-status" id="avatar-status"></p>` : ""}
         </div>
       </div>
       <div class="my-stats">
@@ -186,6 +254,65 @@
       <h3 class="my-heading">Bình luận gần đây</h3>
       ${myComments.length ? myComments.slice(0, 20).map(commentRow).join("") : '<p class="comment-sub">Chưa có bình luận nào.</p>'}
     `;
+
+    if (isMine) wireAvatarEditor(uid, me, initial);
+  }
+
+  function wireAvatarEditor(uid, me, initial) {
+    const fileInput = document.querySelector("#avatar-file");
+    const removeBtn = document.querySelector("#avatar-remove");
+    const note = document.querySelector("#avatar-status");
+    const avatarSpan = document.querySelector(".profile-avatar");
+    if (!fileInput) return;
+    const say = (msg) => { if (note) note.textContent = msg || ""; };
+
+    async function saveAvatar(dataUrl) {
+      const token = await freshToken(me);
+      const base = FB + "/users/" + encodeURIComponent(uid);
+      const curRes = await fetch(base + ".json?auth=" + encodeURIComponent(token));
+      const cur = (curRes.ok && await curRes.json()) || {};
+      const profile = {
+        ...cur,
+        email: cur.email || me.email || "",
+        name: cur.name || "",
+        avatar: dataUrl || null
+      };
+      const res = await fetch(base + ".json?auth=" + encodeURIComponent(token), {
+        method: "PUT", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(profile)
+      });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+    }
+
+    fileInput.addEventListener("change", async () => {
+      const file = fileInput.files && fileInput.files[0];
+      if (!file) return;
+      if (!/^image\//.test(file.type)) { say("Chọn một file ảnh nhé (JPG, PNG, WebP…)."); return; }
+      say("Đang xử lý ảnh…");
+      try {
+        let dataUrl = await fileToAvatarDataUrl(file);
+        if (dataUrl.length > 90000) { say("Ảnh hơi nặng, chọn ảnh khác nhẹ hơn nhé."); return; }
+        await saveAvatar(dataUrl);
+        if (avatarSpan) avatarSpan.innerHTML = `<img class="profile-avatar-img" src="${dataUrl}" alt="Avatar của bạn">`;
+        if (removeBtn) removeBtn.hidden = false;
+        say("Đã đổi avatar! Mọi người mở trang cá nhân của bạn sẽ thấy ảnh mới.");
+      } catch (e) {
+        say("Chưa đổi được avatar: " + (e.message || "lỗi mạng") + " — thử lại sau nhé.");
+      }
+      fileInput.value = "";
+    });
+
+    if (removeBtn) removeBtn.addEventListener("click", async () => {
+      say("Đang xoá avatar…");
+      try {
+        await saveAvatar("");
+        if (avatarSpan) avatarSpan.textContent = initial;
+        removeBtn.hidden = true;
+        say("Đã xoá avatar, quay về chữ cái đại diện.");
+      } catch (e) {
+        say("Chưa xoá được avatar. Thử lại sau nhé.");
+      }
+    });
   }
 
   document.addEventListener("DOMContentLoaded", init);

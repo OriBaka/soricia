@@ -14,6 +14,9 @@
         ".write": "auth != null && auth.uid == $uid && newData.child('email').val() == auth.token.email",
         "name": {
           ".read": true
+        },
+        "avatar": {
+          ".read": true
         }
       }
     },
