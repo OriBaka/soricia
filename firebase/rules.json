@@ -28,6 +28,12 @@
     "collection": {
       ".read": true,
       ".write": "auth != null && auth.token.email == 'fghrtyu1203@gmail.com'"
+    },
+    "names": {
+      ".read": true,
+      "$name": {
+        ".write": "auth != null && newData.exists() && newData.val() == auth.uid && !data.exists()"
+      }
     }
   }
 }
