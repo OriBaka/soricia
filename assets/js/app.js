@@ -45,6 +45,10 @@
   let managerVisible = OWNER_MODE || (new URLSearchParams(window.location.search).get("admin") !== null && new URLSearchParams(window.location.search).get("admin") !== "0");
   let ratings = {};
   let animeRatings = {};
+  let voterCounts = {};
+  let voteHistogram = {};
+  const voterNames = {};
+  const voterNameAsked = new Set();
   let ratingsStatus = VOTES_ENABLED ? "loading" : "off";
   let myVotes = loadMyVotes();
   let myAnimeVotes = loadMyAnimeVotes();
@@ -535,7 +539,7 @@
     const resync = $("#account-resync");
     const owner = ownerSignedIn();
     if (label) label.textContent = owner ? "Quản lý"
-      : viewerSignedIn() ? (viewerAuth.email || "Tài khoản").split("@")[0] : "Đăng nhập";
+      : viewerSignedIn() ? (viewerAuth.displayName || (viewerAuth.email || "Tài khoản").split("@")[0]) : "Đăng nhập";
     const button = $("#account-btn");
     if (button) button.title = owner ? "Đang ở chế độ quản lý — bấm để xem tài khoản"
       : viewerSignedIn() ? viewerAuth.email : "Đăng nhập / tạo tài khoản để bình luận và giữ phiếu vote";
@@ -554,6 +558,8 @@
     if (myBtn) myBtn.hidden = !viewerSignedIn();
     const changeWrap = $("#account-change-wrap");
     if (changeWrap) changeWrap.hidden = !viewerSignedIn() && !owner;
+    const nameWrap = $("#account-name-wrap");
+    if (nameWrap) nameWrap.hidden = !viewerSignedIn() && !owner;
   }
 
   async function saveViewerProfile() {
@@ -561,6 +567,7 @@
     const token = await ensureViewerToken();
     const profile = {
       email: viewerAuth.email || "",
+      name: viewerAuth.displayName || "",
       legacyToken: voterToken(),
       createdAt: new Date().toISOString()
     };
@@ -570,6 +577,20 @@
       body: JSON.stringify(profile)
     });
     if (!res.ok) throw new Error("HTTP " + res.status);
+  }
+
+  async function loadViewerProfile() {
+    if (!viewerSignedIn()) return;
+    try {
+      const token = await ensureViewerToken();
+      const res = await fetch(firebaseUrl(USERS_PATH + "/" + encodeURIComponent(viewerAuth.localId), token));
+      if (!res.ok) return;
+      const data = await res.json();
+      if (data && typeof data.name === "string" && data.name.trim()) {
+        viewerAuth.displayName = data.name.trim();
+        saveViewerAuth();
+      }
+    } catch (e) { /* chưa có hồ sơ hoặc lỗi mạng: bỏ qua */ }
   }
 
   async function migrateAnonymousVotes() {
@@ -635,6 +656,7 @@
     let moved = 0;
     let problem = "";
     try {
+      await loadViewerProfile();
       await saveViewerProfile();
       moved = await migrateAnonymousVotes();
       await syncMyVotesFromServer();
@@ -680,6 +702,8 @@
     if (note) note.textContent = hint || "Tạo tài khoản để bình luận và gửi điểm. Những phiếu bạn đã vote trước đó sẽ tự động chuyển sang tài khoản — không bị mất. Email quản lý dùng nút Đăng nhập để vào bảng quản lý — tài khoản quản lý cũng vote và bình luận như tài khoản thường.";
     const status = $("#account-status");
     if (status) { status.hidden = true; status.textContent = ""; }
+    const nameInput = $("#account-display-name");
+    if (nameInput) nameInput.value = viewerSignedIn() ? (viewerAuth.displayName || "") : "";
     modal.hidden = false;
     applyViewerUi();
   }
@@ -745,11 +769,12 @@
     list.innerHTML = entries.length
       ? entries.map((comment) => {
         const email = String(comment.email || "Người xem");
+        const shownName = String(comment.name || "").trim() || email.split("@")[0];
         const when = new Date(comment.at);
         const time = Number.isFinite(when.getTime()) ? when.toLocaleString("vi-VN") : "";
         const own = viewerSignedIn() && comment.uid === viewerAuth.localId;
         return `<div class="comment-item">
-          <div class="comment-meta"><span><span class="comment-author${isOwnerEmail(email) ? " is-owner" : ""}">${esc(email.split("@")[0])}</span>${isOwnerEmail(email) ? ` <span class="comment-owner-tag">Chủ web</span>` : ""} · ${esc(time)}</span>
+          <div class="comment-meta"><span><span class="comment-author${isOwnerEmail(email) ? " is-owner" : ""}">${esc(shownName)}</span>${isOwnerEmail(email) ? ` <span class="comment-owner-tag">Chủ web</span>` : ""} · ${esc(time)}</span>
             ${own ? `<button type="button" data-delete-comment="${esc(comment.id)}">Xoá</button>` : ""}
           </div>
           <p>${esc(comment.text)}</p>
@@ -780,6 +805,7 @@
         body: JSON.stringify({
           uid: viewerAuth.localId,
           email: viewerAuth.email || "",
+          name: viewerAuth.displayName || "",
           text,
           at: new Date().toISOString()
         })
@@ -861,6 +887,20 @@
     } catch (e) { toast("Không xoá được bình luận: " + e.message); }
   }
 
+  async function loadVoterNames(uids) {
+    const missing = (uids || []).filter((uid) => !(uid in voterNames) && !voterNameAsked.has(uid));
+    if (!missing.length) return;
+    missing.forEach((uid) => voterNameAsked.add(uid));
+    await Promise.all(missing.map(async (uid) => {
+      try {
+        const res = await fetch(firebaseUrl(USERS_PATH + "/" + encodeURIComponent(uid) + "/name"));
+        voterNames[uid] = res.ok ? String((await res.json()) || "") : "";
+      } catch (e) { voterNames[uid] = ""; }
+    }));
+    const modal = $("#my-modal");
+    if (modal && !modal.hidden) renderMyPage();
+  }
+
   function renderMyPage() {
     const box = $("#my-content");
     if (!box) return;
@@ -889,6 +929,39 @@
         <span class="my-community" title="Điểm trung bình cộng đồng">TB: ${esc(community)}</span>
       </div>`;
     };
+    // --- Số liệu vui + người chấm tích cực (tính từ toàn bộ phiếu cộng đồng) ---
+    const allEntries = [
+      ...Object.entries(ratings).map(([key, v]) => ({ key, ...v, kind: "song" })),
+      ...Object.entries(animeRatings).map(([key, v]) => ({ key, ...v, kind: "anime" }))
+    ];
+    const totalVotes = allEntries.reduce((sum, e) => sum + e.count, 0);
+    const communityAvg = totalVotes
+      ? fmt(allEntries.reduce((sum, e) => sum + e.avg * e.count, 0) / totalVotes) : "—";
+    const totalItems = songs.length + anime.length;
+    const votedItems = allEntries.length;
+    const mostVoted = allEntries.slice().sort((a, b) => b.count - a.count)[0];
+    const mostVotedItem = mostVoted ? findLinkedItem(mostVoted.kind, mostVoted.key) : null;
+    const histMax = Math.max(1, ...Object.values(voteHistogram));
+    const histRows = [10, 9, 8, 7, 6, 5, 4, 3, 2, 1].map((score) => {
+      const count = voteHistogram[score] || 0;
+      return `<div class="hist-row"><span class="hist-score">${score}</span><span class="hist-bar"><span style="width:${Math.round(count / histMax * 100)}%"></span></span><span class="hist-count">${count}</span></div>`;
+    }).join("");
+    if (viewerAuth.displayName) voterNames[viewerAuth.localId] = viewerAuth.displayName;
+    const topVoters = Object.entries(voterCounts)
+      .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+      .slice(0, 5);
+    loadVoterNames(topVoters.map(([uid]) => uid));
+    const medals = ["🥇", "🥈", "🥉", "4.", "5."];
+    const voterRow = ([uid, count], i) => {
+      const isMe = uid === viewerAuth.localId;
+      const name = String(voterNames[uid] || "").trim()
+        || (isMe ? (viewerAuth.displayName || "Bạn") : "Người chấm " + uid.slice(0, 5));
+      return `<div class="my-row${isMe ? " is-me" : ""}">
+        <span class="voter-medal">${medals[i]}</span>
+        <span class="my-row-title">${esc(name)}${isMe ? " (Bạn)" : ""}</span>
+        <span class="my-community">${count} phiếu</span>
+      </div>`;
+    };
     const commentRow = (comment) => {
       const item = findLinkedItem(comment.kind, comment.key);
       const when = new Date(comment.at);
@@ -914,6 +987,16 @@
       ${animeEntries.length ? animeEntries.map(rowFor("anime")).join("") : '<p class="comment-sub">Bạn chưa vote anime nào.</p>'}
       <h3 class="my-heading">Bình luận của tôi</h3>
       ${comments.length ? comments.map(commentRow).join("") : '<p class="comment-sub">Bạn chưa viết bình luận nào.</p>'}
+      <h3 class="my-heading">🌐 Số liệu vui của Soricia</h3>
+      <div class="my-stats">
+        <span>🗳 Tổng <b>${totalVotes}</b> phiếu cộng đồng</span>
+        <span>⭐ Điểm TB cộng đồng: <b>${communityAvg}</b></span>
+        <span>📚 <b>${votedItems}/${totalItems}</b> mục đã có người chấm</span>
+        ${mostVotedItem ? `<span>🔥 Được chấm nhiều nhất: <b>${esc(mostVotedItem.title)}</b> (${mostVoted.count} phiếu)</span>` : ""}
+      </div>
+      <div class="hist" aria-label="Phân bố điểm cộng đồng">${totalVotes ? histRows : '<p class="comment-sub">Chưa có phiếu nào để thống kê.</p>'}</div>
+      <h3 class="my-heading">🏆 Người chấm tích cực</h3>
+      ${topVoters.length ? topVoters.map(voterRow).join("") : '<p class="comment-sub">Chưa có ai chấm điểm. Hãy là người đầu tiên!</p>'}
     `;
   }
 
@@ -1263,10 +1346,18 @@
       const data = await res.json();
       const nextSongs = {};
       const nextAnime = {};
+      const nextCounts = {};
+      const nextHist = {};
       Object.entries(data && typeof data === "object" ? data : {}).forEach(([voteId, votes]) => {
-        const scores = Object.values(votes && typeof votes === "object" ? votes : {})
-          .map(Number)
-          .filter((n) => n >= 1 && n <= 10);
+        const pairs = Object.entries(votes && typeof votes === "object" ? votes : {})
+          .map(([voter, raw]) => [voter, Number(raw)])
+          .filter(([, n]) => n >= 1 && n <= 10);
+        pairs.forEach(([voter, n]) => {
+          nextCounts[voter] = (nextCounts[voter] || 0) + 1;
+          const bucket = Math.round(n);
+          nextHist[bucket] = (nextHist[bucket] || 0) + 1;
+        });
+        const scores = pairs.map(([, n]) => n);
         if (!scores.length) return;
         const entry = {
           avg: scores.reduce((a, b) => a + b, 0) / scores.length,
@@ -1280,6 +1371,8 @@
         && JSON.stringify(nextAnime) === JSON.stringify(animeRatings);
       ratings = nextSongs;
       animeRatings = nextAnime;
+      voterCounts = nextCounts;
+      voteHistogram = nextHist;
       ratingsStatus = "ready";
       if (unchanged) return; // don't wipe what a visitor is typing
     } catch (e) {
@@ -2716,6 +2809,25 @@
         input.value = "";
         accountStatus("Đã đổi mật khẩu thành công. Lần sau đăng nhập bằng mật khẩu mới nhé.", "success");
       } catch (e) { accountStatus("Chưa đổi được mật khẩu: " + passwordProblemMessage(e.message)); }
+    });
+
+    $("#account-save-name").addEventListener("click", async () => {
+      if (!viewerSignedIn()) return;
+      const input = $("#account-display-name");
+      const name = String(input.value || "").trim().replace(/\s+/g, " ");
+      if (!name) { accountStatus("Nhập tên hiển thị bạn muốn dùng nhé."); return; }
+      if (name.length > 30) { accountStatus("Tên hiển thị tối đa 30 ký tự."); return; }
+      viewerAuth.displayName = name;
+      saveViewerAuth();
+      voterNames[viewerAuth.localId] = name;
+      applyViewerUi();
+      try {
+        await saveViewerProfile();
+        accountStatus("Đã lưu tên hiển thị \"" + name + "\". Từ giờ bình luận và bảng vinh danh sẽ hiện tên này.", "success");
+      } catch (e) {
+        accountStatus("Đã đặt tên trên máy này, nhưng chưa lưu được lên máy chủ. Bình luận vẫn hiện tên mới; thử lại sau nếu muốn đồng bộ.");
+      }
+      if (activeComment) renderComments();
     });
 
     $("#comment-close").addEventListener("click", closeCommentModal);
