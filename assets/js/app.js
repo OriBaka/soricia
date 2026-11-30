@@ -46,6 +46,7 @@
   let ratings = {};
   let animeRatings = {};
   let voterCounts = {};
+  let voterKindCounts = {};
   let voteHistogram = {};
   const voterNames = {};
   const voterNameAsked = new Set();
@@ -855,10 +856,11 @@
     loadVoterNames(others.map(([uid]) => uid));
     box.innerHTML = others.length
       ? others.map(([uid, count]) => {
-        const name = String(voterNames[uid] || "").trim() || "Người chấm " + uid.slice(0, 5);
+        const name = String(voterNames[uid] || "").trim() || "Người chấm";
+        const kc = voterKindCounts[uid] || { song: 0, anime: 0 };
         return `<div class="my-row">
-          <span class="my-row-title">${esc(name)}</span>
-          <span class="my-community">${count} phiếu</span>
+          <span class="my-row-title">${esc(name)} <small class="my-row-sub">mã ${esc(uid.slice(0, 5))}…</small></span>
+          <span class="my-community">${count} phiếu (nhạc ${kc.song} · anime ${kc.anime})</span>
           <button type="button" class="my-del" data-reclaim="${esc(uid)}" data-count="${count}">Chuyển về tài khoản của tôi</button>
         </div>`;
       }).join("")
@@ -874,7 +876,9 @@
     if (!oldUid || !oldToken) throw new Error("Không lấy được thông tin tài khoản cũ.");
     if (oldUid === viewerAuth.localId) throw new Error("Đó chính là tài khoản đang đăng nhập rồi.");
     const myToken = await ensureViewerToken();
-    return moveVotesAndComments(oldUid, oldToken, myToken);
+    return moveVotesAndComments(oldUid, oldToken, myToken, (done, total) => {
+      accountStatus("Đang gộp phiếu… " + done + "/" + total);
+    });
   }
 
   // Chủ web thu hồi phiếu từ một danh tính cũ không còn đăng nhập được nữa
@@ -883,28 +887,38 @@
     if (!ownerSignedIn() || !viewerSignedIn()) throw new Error("Cần đăng nhập quản lý trước.");
     if (oldUid === viewerAuth.localId) throw new Error("Đó chính là tài khoản đang đăng nhập rồi.");
     const myToken = await ensureViewerToken();
-    return moveVotesAndComments(oldUid, myToken, myToken);
+    return moveVotesAndComments(oldUid, myToken, myToken, (done, total) => {
+      accountStatus("Đang chuyển phiếu… " + done + "/" + total);
+    });
   }
 
-  async function moveVotesAndComments(oldUid, deleteToken, myToken) {
+  async function moveVotesAndComments(oldUid, deleteToken, myToken, onProgress) {
     const myUid = viewerAuth.localId;
-    let moved = 0, kept = 0, commentsMoved = 0, deleteFailed = 0;
+    let moved = 0, kept = 0, commentsMoved = 0, deleteFailed = 0, failed = 0;
 
     const votesRes = await fetch(firebaseUrl(VOTES_PATH));
     const allVotes = (votesRes.ok && await votesRes.json()) || {};
-    for (const [voteId, votes] of Object.entries(allVotes)) {
-      const score = votes && votes[oldUid];
-      if (typeof score !== "number") continue;
-      const mineExists = typeof (votes && votes[myUid]) === "number";
-      if (!mineExists) {
-        const put = await fetch(firebaseUrl(VOTES_PATH + "/" + encodeURIComponent(voteId) + "/" + encodeURIComponent(myUid), myToken), {
-          method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(score)
-        });
-        if (!put.ok) throw new Error("HTTP " + put.status);
-        moved++;
-      } else kept++;
-      const del = await fetch(firebaseUrl(VOTES_PATH + "/" + encodeURIComponent(voteId) + "/" + encodeURIComponent(oldUid), deleteToken), { method: "DELETE" });
-      if (!del.ok) deleteFailed++;
+    const work = Object.entries(allVotes)
+      .filter(([, votes]) => votes && typeof votes[oldUid] === "number");
+    let done = 0;
+    // Chạy 5 phiếu một đợt cho nhanh; một phiếu lỗi không dừng cả quá trình,
+    // bấm chạy lại sẽ tiếp tục phần còn dở.
+    for (let i = 0; i < work.length; i += 5) {
+      await Promise.all(work.slice(i, i + 5).map(async ([voteId, votes]) => {
+        try {
+          if (typeof votes[myUid] !== "number") {
+            const put = await fetch(firebaseUrl(VOTES_PATH + "/" + encodeURIComponent(voteId) + "/" + encodeURIComponent(myUid), myToken), {
+              method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(votes[oldUid])
+            });
+            if (!put.ok) throw new Error("HTTP " + put.status);
+            moved++;
+          } else kept++;
+          const del = await fetch(firebaseUrl(VOTES_PATH + "/" + encodeURIComponent(voteId) + "/" + encodeURIComponent(oldUid), deleteToken), { method: "DELETE" });
+          if (!del.ok) deleteFailed++;
+        } catch (e) { failed++; }
+        done++;
+        if (onProgress) onProgress(done, work.length);
+      }));
     }
 
     const commentsRes = await fetch(firebaseUrl(COMMENTS_PATH));
@@ -912,11 +926,13 @@
     for (const [itemKey, entries] of Object.entries(allComments)) {
       for (const [id, comment] of Object.entries(entries || {})) {
         if (!comment || comment.uid !== oldUid) continue;
-        const put = await fetch(firebaseUrl(COMMENTS_PATH + "/" + encodeURIComponent(itemKey) + "/" + encodeURIComponent(id), myToken), {
-          method: "PUT", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ ...comment, uid: myUid })
-        });
-        if (put.ok) commentsMoved++;
+        try {
+          const put = await fetch(firebaseUrl(COMMENTS_PATH + "/" + encodeURIComponent(itemKey) + "/" + encodeURIComponent(id), myToken), {
+            method: "PUT", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ ...comment, uid: myUid })
+          });
+          if (put.ok) commentsMoved++;
+        } catch (e) { /* bình luận nào lỗi thì bỏ qua, chạy lại sau */ }
       }
     }
 
@@ -924,7 +940,7 @@
     await loadComments();
     await loadRatings();
     renderAll();
-    return { moved, kept, commentsMoved, deleteFailed };
+    return { moved, kept, commentsMoved, deleteFailed, failed };
   }
 
   function myEntries(kind) {
@@ -1438,6 +1454,7 @@
       const nextSongs = {};
       const nextAnime = {};
       const nextCounts = {};
+      const nextKindCounts = {};
       const nextHist = {};
       Object.entries(data && typeof data === "object" ? data : {}).forEach(([voteId, votes]) => {
         const pairs = Object.entries(votes && typeof votes === "object" ? votes : {})
@@ -1445,6 +1462,8 @@
           .filter(([, n]) => n >= 1 && n <= 10);
         pairs.forEach(([voter, n]) => {
           nextCounts[voter] = (nextCounts[voter] || 0) + 1;
+          const kc = nextKindCounts[voter] || (nextKindCounts[voter] = { song: 0, anime: 0 });
+          kc[voteId.startsWith("anime-") ? "anime" : "song"]++;
           const bucket = Math.round(n);
           nextHist[bucket] = (nextHist[bucket] || 0) + 1;
         });
@@ -1463,6 +1482,7 @@
       ratings = nextSongs;
       animeRatings = nextAnime;
       voterCounts = nextCounts;
+      voterKindCounts = nextKindCounts;
       voteHistogram = nextHist;
       ratingsStatus = "ready";
       if (unchanged) return; // don't wipe what a visitor is typing
@@ -2931,7 +2951,9 @@
       try {
         const result = await mergeVotesFrom(email, password);
         $("#merge-password").value = "";
-        if (result.deleteFailed) {
+        if (result.failed) {
+          accountStatus("Đã gộp " + result.moved + " phiếu, còn " + result.failed + " phiếu bị lỗi mạng. Bấm Gộp lại để tiếp tục phần còn lại.", "success");
+        } else if (result.deleteFailed) {
           accountStatus("Đã chép " + result.moved + " phiếu sang tài khoản này, nhưng chưa xoá được " + result.deleteFailed + " phiếu ở tài khoản cũ (cần chủ web Publish bản Rules mới nhất). Publish xong bấm Gộp lại lần nữa là sạch.", "success");
         } else {
           accountStatus("Đã gộp xong! Chuyển " + result.moved + " phiếu"
@@ -2956,7 +2978,9 @@
       try {
         const result = await reclaimVotesFrom(btn.dataset.reclaim);
         renderReclaimList();
-        if (result.deleteFailed) {
+        if (result.failed) {
+          accountStatus("Đã chuyển " + result.moved + " phiếu, còn " + result.failed + " phiếu bị lỗi mạng. Bấm chuyển lại để tiếp tục phần còn lại.", "success");
+        } else if (result.deleteFailed) {
           accountStatus("Đã chép " + result.moved + " phiếu về tài khoản quản lý, nhưng chưa xoá được " + result.deleteFailed + " phiếu ở danh tính cũ (cần Publish bản Rules mới nhất). Publish xong bấm chuyển lại là sạch.", "success");
         } else {
           accountStatus("Đã thu hồi xong! Chuyển " + result.moved + " phiếu"
