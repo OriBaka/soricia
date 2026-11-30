@@ -10,14 +10,14 @@
   <meta property="og:url" content="https://oribaka.github.io/soricia/">
   <meta name="theme-color" content="#0b0c12">
   <title>Soricia — Khám phá & chấm điểm nhạc</title>
-  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=63">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=64">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/style.css?v=63">
-  <script src="data/data.js?v=63"></script>
-  <script src="data/config.js?v=63"></script>
-  <script src="assets/js/app.js?v=63" defer></script>
+  <link rel="stylesheet" href="assets/css/style.css?v=64">
+  <script src="data/data.js?v=64"></script>
+  <script src="data/config.js?v=64"></script>
+  <script src="assets/js/app.js?v=64" defer></script>
 </head>
 <body data-page="music">
   <a class="skip-link" href="#main">Chuyển đến nội dung</a>
@@ -292,6 +292,12 @@
       <div class="account-change" id="account-name-wrap" hidden>
         <div class="field"><label for="account-display-name">Tên hiển thị</label><input id="account-display-name" type="text" maxlength="30" placeholder="Tên mọi người thấy khi bạn bình luận" autocomplete="off" data-nofill readonly></div>
         <button class="btn btn-ghost" id="account-save-name" type="button">Lưu tên hiển thị</button>
+      </div>
+      <div class="account-change" id="account-merge-wrap" hidden>
+        <div class="field"><label for="merge-email">Gộp phiếu từ tài khoản khác</label><input id="merge-email" type="email" placeholder="Email tài khoản cũ" autocomplete="off" data-nofill readonly></div>
+        <div class="field"><input id="merge-password" type="password" placeholder="Mật khẩu tài khoản cũ" autocomplete="off"></div>
+        <button class="btn btn-ghost" id="account-merge-run" type="button">Gộp phiếu về tài khoản này</button>
+        <p class="account-note">Nếu trước đây bạn vote bằng một tài khoản khác, đăng nhập tài khoản cũ tại đây để chuyển toàn bộ phiếu và bình luận về tài khoản đang dùng. Điểm đã có ở tài khoản này được giữ nguyên.</p>
       </div>
       <div class="account-change" id="account-change-wrap" hidden>
         <div class="field"><label for="account-new-password">Đổi mật khẩu</label><input id="account-new-password" type="password" autocomplete="new-password" placeholder="Mật khẩu mới (ít nhất 6 ký tự)"></div>
