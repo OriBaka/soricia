@@ -10,14 +10,14 @@
   <meta property="og:url" content="https://oribaka.github.io/soricia/anime.html">
   <meta name="theme-color" content="#0b0c12">
   <title>Soricia — Khám phá & chấm điểm anime</title>
-  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=64">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=65">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/style.css?v=64">
-  <script src="data/data.js?v=64"></script>
-  <script src="data/config.js?v=64"></script>
-  <script src="assets/js/app.js?v=64" defer></script>
+  <link rel="stylesheet" href="assets/css/style.css?v=65">
+  <script src="data/data.js?v=65"></script>
+  <script src="data/config.js?v=65"></script>
+  <script src="assets/js/app.js?v=65" defer></script>
 </head>
 <body data-page="anime">
   <a class="skip-link" href="#main">Chuyển đến nội dung</a>
@@ -277,6 +277,11 @@
         <div class="field"><input id="merge-password" type="password" placeholder="Mật khẩu tài khoản cũ" autocomplete="off"></div>
         <button class="btn btn-ghost" id="account-merge-run" type="button">Gộp phiếu về tài khoản này</button>
         <p class="account-note">Nếu trước đây bạn vote bằng một tài khoản khác, đăng nhập tài khoản cũ tại đây để chuyển toàn bộ phiếu và bình luận về tài khoản đang dùng. Điểm đã có ở tài khoản này được giữ nguyên.</p>
+      </div>
+      <div class="account-change" id="account-reclaim-wrap" hidden>
+        <div class="field"><label>Thu hồi phiếu từ danh tính cũ (chủ web)</label></div>
+        <div id="reclaim-list"></div>
+        <p class="account-note">Chỉ bấm khi danh tính đó là tài khoản cũ của bạn (ví dụ tài khoản từng bị xoá/tạo lại nên đổi mã, không còn đăng nhập được). Phiếu sẽ chuyển về tài khoản quản lý; điểm quản lý đã có được giữ nguyên. Đừng bấm vào danh tính của người khác.</p>
       </div>
       <div class="account-change" id="account-change-wrap" hidden>
         <div class="field"><label for="account-new-password">Đổi mật khẩu</label><input id="account-new-password" type="password" autocomplete="new-password" placeholder="Mật khẩu mới (ít nhất 6 ký tự)"></div>

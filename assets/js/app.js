@@ -562,6 +562,9 @@
     if (nameWrap) nameWrap.hidden = !viewerSignedIn() && !owner;
     const mergeWrap = $("#account-merge-wrap");
     if (mergeWrap) mergeWrap.hidden = !viewerSignedIn() && !owner;
+    const reclaimWrap = $("#account-reclaim-wrap");
+    if (reclaimWrap) reclaimWrap.hidden = !owner;
+    renderReclaimList();
   }
 
   async function saveViewerProfile() {
@@ -706,6 +709,7 @@
     if (status) { status.hidden = true; status.textContent = ""; }
     const nameInput = $("#account-display-name");
     if (nameInput) nameInput.value = viewerSignedIn() ? (viewerAuth.displayName || "") : "";
+    renderReclaimList();
     modal.hidden = false;
     applyViewerUi();
   }
@@ -841,6 +845,26 @@
   // ---------- Trang "Của tôi": bài đã vote, điểm đã cho, bình luận của mình ----------
   // Gộp toàn bộ phiếu (và quyền sở hữu bình luận) từ một tài khoản khác về
   // tài khoản đang đăng nhập. Điểm đã có ở tài khoản hiện tại được giữ nguyên.
+  function renderReclaimList() {
+    const box = $("#reclaim-list");
+    if (!box) return;
+    if (!ownerSignedIn() || !viewerSignedIn()) { box.innerHTML = ""; return; }
+    const others = Object.entries(voterCounts)
+      .filter(([uid]) => uid !== viewerAuth.localId)
+      .sort((a, b) => b[1] - a[1]);
+    loadVoterNames(others.map(([uid]) => uid));
+    box.innerHTML = others.length
+      ? others.map(([uid, count]) => {
+        const name = String(voterNames[uid] || "").trim() || "Người chấm " + uid.slice(0, 5);
+        return `<div class="my-row">
+          <span class="my-row-title">${esc(name)}</span>
+          <span class="my-community">${count} phiếu</span>
+          <button type="button" class="my-del" data-reclaim="${esc(uid)}" data-count="${count}">Chuyển về tài khoản của tôi</button>
+        </div>`;
+      }).join("")
+      : '<p class="comment-sub">Không có danh tính nào khác. Mọi phiếu đã thuộc tài khoản này.</p>';
+  }
+
   async function mergeVotesFrom(oldEmail, oldPassword) {
     const data = await authRequest("accounts:signInWithPassword", {
       email: oldEmail, password: oldPassword, returnSecureToken: true
@@ -850,6 +874,19 @@
     if (!oldUid || !oldToken) throw new Error("Không lấy được thông tin tài khoản cũ.");
     if (oldUid === viewerAuth.localId) throw new Error("Đó chính là tài khoản đang đăng nhập rồi.");
     const myToken = await ensureViewerToken();
+    return moveVotesAndComments(oldUid, oldToken, myToken);
+  }
+
+  // Chủ web thu hồi phiếu từ một danh tính cũ không còn đăng nhập được nữa
+  // (ví dụ tài khoản từng bị xoá/tạo lại nên đổi mã). Xoá được nhờ quyền chủ web trong Rules.
+  async function reclaimVotesFrom(oldUid) {
+    if (!ownerSignedIn() || !viewerSignedIn()) throw new Error("Cần đăng nhập quản lý trước.");
+    if (oldUid === viewerAuth.localId) throw new Error("Đó chính là tài khoản đang đăng nhập rồi.");
+    const myToken = await ensureViewerToken();
+    return moveVotesAndComments(oldUid, myToken, myToken);
+  }
+
+  async function moveVotesAndComments(oldUid, deleteToken, myToken) {
     const myUid = viewerAuth.localId;
     let moved = 0, kept = 0, commentsMoved = 0, deleteFailed = 0;
 
@@ -866,7 +903,7 @@
         if (!put.ok) throw new Error("HTTP " + put.status);
         moved++;
       } else kept++;
-      const del = await fetch(firebaseUrl(VOTES_PATH + "/" + encodeURIComponent(voteId) + "/" + encodeURIComponent(oldUid), oldToken), { method: "DELETE" });
+      const del = await fetch(firebaseUrl(VOTES_PATH + "/" + encodeURIComponent(voteId) + "/" + encodeURIComponent(oldUid), deleteToken), { method: "DELETE" });
       if (!del.ok) deleteFailed++;
     }
 
@@ -952,6 +989,7 @@
     }));
     const modal = $("#my-modal");
     if (modal && !modal.hidden) renderMyPage();
+    renderReclaimList();
   }
 
   function renderMyPage() {
@@ -2906,6 +2944,27 @@
           ? "Sai email hoặc mật khẩu của tài khoản cũ." : passwordProblemMessage(e.message);
         accountStatus("Chưa gộp được: " + reason);
       }
+    });
+
+    const reclaimList = $("#reclaim-list");
+    if (reclaimList) reclaimList.addEventListener("click", async (e) => {
+      const btn = e.target.closest("[data-reclaim]");
+      if (!btn) return;
+      const count = btn.dataset.count || "";
+      if (!window.confirm("Chuyển " + count + " phiếu từ danh tính này về tài khoản quản lý? Chỉ làm khi đây là tài khoản cũ của bạn.")) return;
+      accountStatus("");
+      try {
+        const result = await reclaimVotesFrom(btn.dataset.reclaim);
+        renderReclaimList();
+        if (result.deleteFailed) {
+          accountStatus("Đã chép " + result.moved + " phiếu về tài khoản quản lý, nhưng chưa xoá được " + result.deleteFailed + " phiếu ở danh tính cũ (cần Publish bản Rules mới nhất). Publish xong bấm chuyển lại là sạch.", "success");
+        } else {
+          accountStatus("Đã thu hồi xong! Chuyển " + result.moved + " phiếu"
+            + (result.kept ? ", giữ nguyên " + result.kept + " phiếu đã có" : "")
+            + (result.commentsMoved ? ", chuyển " + result.commentsMoved + " bình luận" : "")
+            + " về tài khoản quản lý.", "success");
+        }
+      } catch (err) { accountStatus("Chưa thu hồi được: " + passwordProblemMessage(err.message)); }
     });
 
     $("#comment-close").addEventListener("click", closeCommentModal);
