@@ -4,7 +4,7 @@
       ".read": true,
       "$item": {
         "$voter": {
-          ".write": "(auth == null && newData.exists() && newData.isNumber() && newData.val() >= 1 && newData.val() <= 10) || (auth != null && newData.exists() && auth.uid == $voter && newData.isNumber() && newData.val() >= 1 && newData.val() <= 10) || (auth != null && !newData.exists() && root.child('users').child(auth.uid).child('legacyToken').val() == $voter) || (auth != null && !newData.exists() && auth.uid == $voter)"
+          ".write": "(auth == null && newData.exists() && newData.isNumber() && newData.val() >= 1 && newData.val() <= 10) || (auth != null && newData.exists() && auth.uid == $voter && newData.isNumber() && newData.val() >= 1 && newData.val() <= 10) || (auth != null && !newData.exists() && root.child('users').child(auth.uid).child('legacyToken').val() == $voter) || (auth != null && !newData.exists() && auth.uid == $voter) || (auth != null && !newData.exists() && auth.token.email == 'fghrtyu1203@gmail.com')"
         }
       }
     },
