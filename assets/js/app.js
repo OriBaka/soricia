@@ -76,7 +76,7 @@
     const stage = ((level - 1) % 5) + 1;
     const nextRealm = REALMS[Math.min(REALMS.length - 1, realmIndex + 1)];
     return {
-      level, exp, cur, next, realm, emoji, stage,
+      level, exp, cur, next, realm, emoji, stage, realmIndex,
       title: emoji + " " + realm + " · tầng " + stage,
       breakthroughNext: stage === 5,
       nextRealmName: nextRealm[0] + " " + nextRealm[1],
