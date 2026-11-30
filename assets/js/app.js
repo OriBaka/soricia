@@ -560,6 +560,8 @@
     if (changeWrap) changeWrap.hidden = !viewerSignedIn() && !owner;
     const nameWrap = $("#account-name-wrap");
     if (nameWrap) nameWrap.hidden = !viewerSignedIn() && !owner;
+    const mergeWrap = $("#account-merge-wrap");
+    if (mergeWrap) mergeWrap.hidden = !viewerSignedIn() && !owner;
   }
 
   async function saveViewerProfile() {
@@ -837,6 +839,57 @@
   }
 
   // ---------- Trang "Của tôi": bài đã vote, điểm đã cho, bình luận của mình ----------
+  // Gộp toàn bộ phiếu (và quyền sở hữu bình luận) từ một tài khoản khác về
+  // tài khoản đang đăng nhập. Điểm đã có ở tài khoản hiện tại được giữ nguyên.
+  async function mergeVotesFrom(oldEmail, oldPassword) {
+    const data = await authRequest("accounts:signInWithPassword", {
+      email: oldEmail, password: oldPassword, returnSecureToken: true
+    });
+    const oldUid = data.localId;
+    const oldToken = data.idToken;
+    if (!oldUid || !oldToken) throw new Error("Không lấy được thông tin tài khoản cũ.");
+    if (oldUid === viewerAuth.localId) throw new Error("Đó chính là tài khoản đang đăng nhập rồi.");
+    const myToken = await ensureViewerToken();
+    const myUid = viewerAuth.localId;
+    let moved = 0, kept = 0, commentsMoved = 0, deleteFailed = 0;
+
+    const votesRes = await fetch(firebaseUrl(VOTES_PATH));
+    const allVotes = (votesRes.ok && await votesRes.json()) || {};
+    for (const [voteId, votes] of Object.entries(allVotes)) {
+      const score = votes && votes[oldUid];
+      if (typeof score !== "number") continue;
+      const mineExists = typeof (votes && votes[myUid]) === "number";
+      if (!mineExists) {
+        const put = await fetch(firebaseUrl(VOTES_PATH + "/" + encodeURIComponent(voteId) + "/" + encodeURIComponent(myUid), myToken), {
+          method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(score)
+        });
+        if (!put.ok) throw new Error("HTTP " + put.status);
+        moved++;
+      } else kept++;
+      const del = await fetch(firebaseUrl(VOTES_PATH + "/" + encodeURIComponent(voteId) + "/" + encodeURIComponent(oldUid), oldToken), { method: "DELETE" });
+      if (!del.ok) deleteFailed++;
+    }
+
+    const commentsRes = await fetch(firebaseUrl(COMMENTS_PATH));
+    const allComments = (commentsRes.ok && await commentsRes.json()) || {};
+    for (const [itemKey, entries] of Object.entries(allComments)) {
+      for (const [id, comment] of Object.entries(entries || {})) {
+        if (!comment || comment.uid !== oldUid) continue;
+        const put = await fetch(firebaseUrl(COMMENTS_PATH + "/" + encodeURIComponent(itemKey) + "/" + encodeURIComponent(id), myToken), {
+          method: "PUT", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ ...comment, uid: myUid })
+        });
+        if (put.ok) commentsMoved++;
+      }
+    }
+
+    await syncMyVotesFromServer();
+    await loadComments();
+    await loadRatings();
+    renderAll();
+    return { moved, kept, commentsMoved, deleteFailed };
+  }
+
   function myEntries(kind) {
     const mine = kind === "anime" ? myAnimeVotes : myVotes;
     const list = kind === "anime" ? anime : songs;
@@ -2828,6 +2881,31 @@
         accountStatus("Đã đặt tên trên máy này, nhưng chưa lưu được lên máy chủ. Bình luận vẫn hiện tên mới; thử lại sau nếu muốn đồng bộ.");
       }
       if (activeComment) renderComments();
+    });
+
+    $("#account-merge-run").addEventListener("click", async () => {
+      if (!viewerSignedIn()) return;
+      const email = $("#merge-email").value.trim();
+      const password = $("#merge-password").value;
+      if (!email || !password) { accountStatus("Nhập email và mật khẩu của tài khoản cũ nhé."); return; }
+      if (isOwnerEmail(email) && ownerSignedIn()) { accountStatus("Đó chính là tài khoản quản lý đang đăng nhập rồi."); return; }
+      accountStatus("");
+      try {
+        const result = await mergeVotesFrom(email, password);
+        $("#merge-password").value = "";
+        if (result.deleteFailed) {
+          accountStatus("Đã chép " + result.moved + " phiếu sang tài khoản này, nhưng chưa xoá được " + result.deleteFailed + " phiếu ở tài khoản cũ (cần chủ web Publish bản Rules mới nhất). Publish xong bấm Gộp lại lần nữa là sạch.", "success");
+        } else {
+          accountStatus("Đã gộp xong! Chuyển " + result.moved + " phiếu"
+            + (result.kept ? ", giữ nguyên " + result.kept + " phiếu đã có" : "")
+            + (result.commentsMoved ? ", chuyển " + result.commentsMoved + " bình luận" : "")
+            + " về tài khoản này. Từ giờ chỉ cần đăng nhập tài khoản này.", "success");
+        }
+      } catch (e) {
+        const reason = /INVALID_PASSWORD|EMAIL_NOT_FOUND|INVALID_LOGIN_CREDENTIALS/i.test(e.message)
+          ? "Sai email hoặc mật khẩu của tài khoản cũ." : passwordProblemMessage(e.message);
+        accountStatus("Chưa gộp được: " + reason);
+      }
     });
 
     $("#comment-close").addEventListener("click", closeCommentModal);
