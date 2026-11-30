@@ -1351,7 +1351,7 @@
         ${scoreInfo}
         <form class="vote-form" data-kind="${kind}" data-song="${esc(key)}">
           <label class="sr-only" for="vote-${kind}-${esc(key)}">Điểm của bạn cho ${kind === "anime" ? "bộ " : "bài "}${esc(song.title)}</label>
-          <input id="vote-${kind}-${esc(key)}" type="text" inputmode="decimal" autocomplete="off" spellcheck="false"
+          <input id="vote-${kind}-${esc(key)}" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" name="diem" data-nofill readonly
                  placeholder="1–10" value="${esc(drafts[key] ?? (existing != null ? existing : ""))}">
           <button type="submit">${existing != null ? "Sửa" : "Gửi"}</button>
         </form>
@@ -2798,6 +2798,16 @@
       if (button.dataset.action === "edit") openPanel(button.dataset.type, button.dataset.id);
       if (button.dataset.action === "delete") deleteItem(button.dataset.type, button.dataset.id);
     });
+
+    // Chặn trình duyệt tự điền email/mật khẩu đã lưu vào ô tìm kiếm và ô chấm điểm:
+    // các ô này để readonly (trình duyệt không tự điền vào ô readonly), chỉ mở khoá
+    // khi người dùng thật sự chạm/bấm vào. Ô đăng nhập thật không bị ảnh hưởng.
+    const unlockNofill = (e) => {
+      const input = e.target.closest ? e.target.closest("input[data-nofill]") : null;
+      if (input) input.removeAttribute("readonly");
+    };
+    document.addEventListener("focusin", unlockNofill);
+    document.addEventListener("pointerdown", unlockNofill);
 
     document.addEventListener("input", (e) => {
       if (!e.target.matches(".vote-form input")) return;
