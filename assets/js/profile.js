@@ -10,9 +10,8 @@
   // Hằng số EXP/cấp độ — giữ khớp với assets/js/app.js
   const EXP_PER_VOTE = 10;
   const EXP_PER_COMMENT_ITEM = 15;
-  const LEVEL_TITLES = ["", "🌱 Mới đến", "🎧 Thính giả", "🎵 Người nghe trung thành",
-    "💿 Người sành điệu", "🔥 Tai nghe vàng", "⚡ Chuyên gia bình chọn", "🌟 Nhà phê bình",
-    "💎 Gu âm nhạc đỉnh", "👑 Huyền thoại", "🚀 Đại huyền thoại"];
+  const LEVEL_TITLES = ["", "🌿 Luyện Khí", "🧱 Trúc Cơ", "💊 Kim Đan", "👶 Nguyên Anh",
+    "🔥 Hóa Thần", "🌀 Luyện Hư", "💪 Hợp Thể", "🏔️ Đại Thừa", "⚡ Độ Kiếp", "🌌 Chân Tiên"];
   const PALETTES = [
     ["#6d5dfc", "#1f9c8a"], ["#e0567a", "#7d4bcf"], ["#f0a13c", "#b8465f"],
     ["#2f80ed", "#56ccb0"], ["#8f5bd7", "#ef6b8c"], ["#0e8f7e", "#3d6bd6"],

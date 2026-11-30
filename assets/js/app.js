@@ -51,9 +51,9 @@
   // (kể cả chủ web) đều được bù cấp tương ứng.
   const EXP_PER_VOTE = 10;
   const EXP_PER_COMMENT_ITEM = 15;
-  const LEVEL_TITLES = ["", "🌱 Mới đến", "🎧 Thính giả", "🎵 Người nghe trung thành",
-    "💿 Người sành điệu", "🔥 Tai nghe vàng", "⚡ Chuyên gia bình chọn", "🌟 Nhà phê bình",
-    "💎 Gu âm nhạc đỉnh", "👑 Huyền thoại", "🚀 Đại huyền thoại"];
+  // Danh hiệu theo cảnh giới tu tiên cho vui: càng vote/bình luận càng "đột phá".
+  const LEVEL_TITLES = ["", "🌿 Luyện Khí", "🧱 Trúc Cơ", "💊 Kim Đan", "👶 Nguyên Anh",
+    "🔥 Hóa Thần", "🌀 Luyện Hư", "💪 Hợp Thể", "🏔️ Đại Thừa", "⚡ Độ Kiếp", "🌌 Chân Tiên"];
   let commentItemCounts = {};
   let commentTotalCounts = {};
 
