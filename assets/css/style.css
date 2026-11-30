@@ -891,6 +891,66 @@ a.comment-author:hover { text-decoration: underline; }
 .profile-id p { margin: 4px 0; font-size: 13px; color: var(--muted); }
 .profile-back { text-align: center; margin: 22px 0 8px; font-size: 13px; }
 .profile-back a { color: var(--accent); }
+
+/* Khung avatar động theo cảnh giới (trang cá nhân) — CSS thuần, tôn trọng reduced-motion */
+.profile-avatar-wrap {
+  position: relative; width: 86px; height: 86px; flex-shrink: 0;
+  display: grid; place-items: center; border-radius: 50%;
+}
+.profile-avatar-wrap .profile-avatar { position: relative; z-index: 2; border: 2px solid rgba(11, 12, 18, .85); }
+.profile-avatar-wrap::before {
+  content: ""; position: absolute; inset: 0; border-radius: 50%; z-index: 1;
+  background: conic-gradient(from 0deg, #3a3f52, #3a3f52);
+}
+.profile-avatar-wrap::after {
+  content: ""; position: absolute; inset: -6px; border-radius: 50%; z-index: 0;
+  border: 2px dashed transparent;
+}
+@keyframes frameSpin { to { transform: rotate(360deg); } }
+@keyframes frameSpinRev { to { transform: rotate(-360deg); } }
+@keyframes framePulse { 0%, 100% { opacity: .6; } 50% { opacity: 1; } }
+@keyframes frameGlow { 0%, 100% { filter: drop-shadow(0 0 3px var(--glow, transparent)); } 50% { filter: drop-shadow(0 0 12px var(--glow, transparent)); } }
+@keyframes frameFlicker { 0%, 90%, 94%, 98%, 100% { opacity: 1; } 92% { opacity: .35; } 96% { opacity: .6; } }
+@keyframes frameHalo { 0%, 100% { transform: scale(.97); opacity: .55; } 50% { transform: scale(1.09); opacity: .2; } }
+
+/* Tầng 0 · Luyện Khí: vòng thường, chưa có hiệu ứng */
+.frame-0::before { background: conic-gradient(from 0deg, #454b61, #2c3040, #454b61); }
+/* Tầng 1 · Trúc Cơ: vòng ngọc lục, thở nhẹ */
+.frame-1::before { background: conic-gradient(from 0deg, #1f9c8a, #0e5f54, #1f9c8a); animation: framePulse 3s ease-in-out infinite; }
+/* Tầng 2 · Kim Đan: vòng vàng xoay */
+.frame-2::before { background: conic-gradient(from 0deg, #f7d154, #b8860b, #ffe98a, #b8860b, #f7d154); animation: frameSpin 6s linear infinite; }
+/* Tầng 3 · Nguyên Anh: vòng hồng tím xoay + vòng ngoài ngược chiều */
+.frame-3::before { background: conic-gradient(from 0deg, #ef6b8c, #8f5bd7, #ef6b8c); animation: frameSpin 5s linear infinite; }
+.frame-3::after { border-color: rgba(143, 91, 215, .65); animation: frameSpinRev 9s linear infinite; }
+/* Tầng 4 · Hóa Thần: lửa rực, phát sáng */
+.frame-4 { --glow: rgba(255, 100, 40, .8); animation: frameGlow 2.4s ease-in-out infinite; }
+.frame-4::before { background: conic-gradient(from 0deg, #ff512f, #f09819, #dd2476, #ff512f); animation: frameSpin 4s linear infinite; }
+/* Tầng 5 · Luyện Hư: xoáy tím hư không */
+.frame-5::before { background: conic-gradient(from 0deg, #7d4bcf, transparent 30%, #4a2a8f 55%, transparent 80%, #7d4bcf); animation: frameSpin 7s linear infinite; }
+.frame-5::after { border-color: rgba(125, 75, 207, .7); animation: frameSpinRev 11s linear infinite; }
+/* Tầng 6 · Hợp Thể: cực quang đa sắc */
+.frame-6 { --glow: rgba(86, 204, 176, .75); animation: frameGlow 2.8s ease-in-out infinite; }
+.frame-6::before { background: conic-gradient(from 0deg, #56ccb0, #2f80ed, #8f5bd7, #ef6b8c, #56ccb0); animation: frameSpin 3.6s linear infinite; }
+/* Tầng 7 · Đại Thừa: vàng trắng rực + hào quang lan */
+.frame-7 { --glow: rgba(255, 220, 130, .85); animation: frameGlow 2.2s ease-in-out infinite; }
+.frame-7::before { background: conic-gradient(from 0deg, #fff3c4, #f7d154, #ffffff, #b8860b, #fff3c4); animation: frameSpin 3.2s linear infinite; }
+.frame-7::after { border: 2px solid rgba(247, 209, 84, .55); animation: frameHalo 2.6s ease-in-out infinite; }
+/* Tầng 8 · Độ Kiếp: sấm sét chớp giật */
+.frame-8 { --glow: rgba(120, 200, 255, .95); animation: frameGlow 1.6s ease-in-out infinite; }
+.frame-8::before { background: conic-gradient(from 0deg, #aee9ff, #2f80ed, #8f5bd7, #ffffff, #aee9ff); animation: frameSpin 2.2s linear infinite, frameFlicker 3.5s linear infinite; }
+.frame-8::after { border-color: rgba(140, 210, 255, .8); animation: frameSpinRev 6s linear infinite; }
+/* Tầng 9 · Chân Tiên: vũ trụ đa sắc + vòng sao */
+.frame-9 { --glow: rgba(190, 140, 255, .9); animation: frameGlow 2.6s ease-in-out infinite; }
+.frame-9::before { background: conic-gradient(from 0deg, #ff6ec7, #8f5bd7, #2f80ed, #56ccb0, #f7d154, #ff6ec7); animation: frameSpin 2.8s linear infinite; }
+.frame-9::after { border-color: rgba(247, 209, 84, .75); animation: frameSpinRev 8s linear infinite; }
+/* Tầng 10 · Trên cả Chân Tiên: hào quang thánh nhân */
+.frame-10 { --glow: rgba(255, 240, 200, 1); animation: frameGlow 2s ease-in-out infinite; }
+.frame-10::before { background: conic-gradient(from 0deg, #ffffff, #f7d154, #ff6ec7, #8f5bd7, #2f80ed, #56ccb0, #ffffff); animation: frameSpin 2.2s linear infinite; }
+.frame-10::after { border: 2px solid rgba(255, 255, 255, .65); animation: frameHalo 2.2s ease-in-out infinite, frameSpin 10s linear infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .profile-avatar-wrap, .profile-avatar-wrap::before, .profile-avatar-wrap::after { animation: none !important; }
+}
 .account-actions .btn { flex: 1; min-width: 120px; }
 .comment-list { display: grid; gap: 10px; max-height: 280px; overflow: auto; margin: 12px 0; }
 .comment-item { padding: 10px 12px; border-radius: 12px; background: var(--surface-2); font-size: 12px; line-height: 1.5; }

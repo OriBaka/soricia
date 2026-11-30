@@ -44,7 +44,7 @@
     const stage = ((level - 1) % 5) + 1;
     const nextRealm = REALMS[Math.min(REALMS.length - 1, realmIndex + 1)];
     return {
-      level, exp, cur, next, realm, emoji, stage,
+      level, exp, cur, next, realm, emoji, stage, realmIndex,
       title: emoji + " " + realm + " · tầng " + stage,
       breakthroughNext: stage === 5,
       nextRealmName: nextRealm[0] + " " + nextRealm[1],
@@ -159,7 +159,9 @@
     card.hidden = false;
     card.innerHTML = `
       <div class="profile-head">
-        <span class="profile-avatar" style="--c1:${c1};--c2:${c2}">${esc(initial)}</span>
+        <span class="profile-avatar-wrap frame-${Math.min(level.realmIndex, 10)}" title="Khung avatar cảnh giới ${esc(level.realm)}">
+          <span class="profile-avatar" style="--c1:${c1};--c2:${c2}">${esc(initial)}</span>
+        </span>
         <div class="profile-id">
           <h1>${esc(name)}${ownerUid === uid ? ' <span class="comment-owner-tag">Chủ web</span>' : ""}</h1>
           <p><span class="lv-badge">Lv.${level.level}</span> <b>${esc(level.title)}</b> · ${level.exp} EXP</p>
@@ -174,6 +176,7 @@
         <span>🎬 Đã vote <b>${animeVotes.length}</b> anime</span>
         <span>💬 <b>${myComments.length}</b> bình luận (${commentedItems} bài)</span>
         <span>🏆 Hạng EXP: <b>${rank ? "#" + rank : "—"}</b></span>
+        <span>🖼 Khung: <b>${esc(level.emoji)} ${esc(level.realm)}</b></span>
       </div>
       <h3 class="my-heading">Bài hát đã vote</h3>
       ${songVotes.length ? songVotes.slice().sort(byScore).slice(0, 50).map(voteRow).join("") : '<p class="comment-sub">Chưa vote bài hát nào.</p>'}
