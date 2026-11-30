@@ -10,8 +10,10 @@
   // Hằng số EXP/cấp độ — giữ khớp với assets/js/app.js
   const EXP_PER_VOTE = 10;
   const EXP_PER_COMMENT_ITEM = 15;
-  const LEVEL_TITLES = ["", "🌿 Luyện Khí", "🧱 Trúc Cơ", "💊 Kim Đan", "👶 Nguyên Anh",
-    "🔥 Hóa Thần", "🌀 Luyện Hư", "💪 Hợp Thể", "🏔️ Đại Thừa", "⚡ Độ Kiếp", "🌌 Chân Tiên"];
+  const REALMS = [["🌿", "Luyện Khí"], ["🧱", "Trúc Cơ"], ["💊", "Kim Đan"], ["👶", "Nguyên Anh"],
+    ["🔥", "Hóa Thần"], ["🌀", "Luyện Hư"], ["💪", "Hợp Thể"], ["🏔️", "Đại Thừa"], ["⚡", "Độ Kiếp"],
+    ["🌌", "Chân Tiên"], ["🌠", "Địa Tiên"], ["☁️", "Thiên Tiên"], ["🌟", "Kim Tiên"],
+    ["♾️", "Đại La Kim Tiên"], ["🌙", "Chuẩn Thánh"], ["🌞", "Thánh Nhân"]];
   const PALETTES = [
     ["#6d5dfc", "#1f9c8a"], ["#e0567a", "#7d4bcf"], ["#f0a13c", "#b8465f"],
     ["#2f80ed", "#56ccb0"], ["#8f5bd7", "#ef6b8c"], ["#0e8f7e", "#3d6bd6"],
@@ -29,7 +31,7 @@
 
   function levelNeed(level) {
     let need = 0;
-    for (let l = 2; l <= level; l++) need += 50 + (l - 2) * 40;
+    for (let l = 2; l <= level; l++) need += 60 + (l - 2) * 50;
     return need;
   }
   function levelFromExp(exp) {
@@ -37,9 +39,15 @@
     while (exp >= levelNeed(level + 1)) level++;
     const cur = levelNeed(level);
     const next = levelNeed(level + 1);
+    const realmIndex = Math.min(REALMS.length - 1, Math.floor((level - 1) / 5));
+    const [emoji, realm] = REALMS[realmIndex];
+    const stage = ((level - 1) % 5) + 1;
+    const nextRealm = REALMS[Math.min(REALMS.length - 1, realmIndex + 1)];
     return {
-      level, exp, cur, next,
-      title: LEVEL_TITLES[Math.min(level, LEVEL_TITLES.length - 1)],
+      level, exp, cur, next, realm, emoji, stage,
+      title: emoji + " " + realm + " · tầng " + stage,
+      breakthroughNext: stage === 5,
+      nextRealmName: nextRealm[0] + " " + nextRealm[1],
       progress: Math.min(1, Math.max(0, (exp - cur) / (next - cur)))
     };
   }
@@ -156,7 +164,9 @@
           <h1>${esc(name)}${ownerUid === uid ? ' <span class="comment-owner-tag">Chủ web</span>' : ""}</h1>
           <p><span class="lv-badge">Lv.${level.level}</span> <b>${esc(level.title)}</b> · ${level.exp} EXP</p>
           <div class="hist-bar level-bar"><span style="width:${Math.round(level.progress * 100)}%"></span></div>
-          <p class="my-row-sub">Còn ${level.next - level.exp} EXP nữa là lên Lv.${level.level + 1}</p>
+          <p class="my-row-sub">${level.breakthroughNext
+            ? "⚡ Còn " + (level.next - level.exp) + " EXP nữa là <b>ĐỘT PHÁ</b> lên " + esc(level.nextRealmName) + "!"
+            : "Còn " + (level.next - level.exp) + " EXP nữa là lên Lv." + (level.level + 1)}</p>
         </div>
       </div>
       <div class="my-stats">
