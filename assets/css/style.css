@@ -1094,3 +1094,98 @@ a.comment-author:hover { text-decoration: underline; }
   background: color-mix(in srgb, var(--accent) 14%, transparent);
   color: var(--accent);
 }
+
+/* ---------- Tier List tự do ---------- */
+.tier-main { padding: 34px 0 10px; }
+.tier-hero {
+  max-width: 980px; margin: 0 auto 16px; padding: 22px; border-radius: 20px;
+  background: var(--surface); border: 1px solid var(--border-strong);
+}
+.tier-hero h1 { margin: 2px 0 6px; font-size: clamp(26px, 4vw, 38px); line-height: 1.1; }
+.tier-owner { color: var(--muted); font-size: 13px; margin: 0 0 4px; }
+.tier-save-status { color: var(--accent); font-size: 12px; min-height: 16px; margin: 4px 0 0; }
+.tier-edit-tools { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border); }
+.tier-title-field { max-width: 520px; }
+.tier-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+.tier-actions .btn { min-height: 40px; padding: 0 14px; font-size: 12px; }
+.tier-danger:hover { border-color: var(--pink); color: var(--pink); }
+.tier-hint { color: var(--muted); font-size: 12px; line-height: 1.6; margin: 10px 0 0; }
+.tier-board { max-width: 980px; margin: 0 auto; display: grid; gap: 6px; }
+.tier-row {
+  display: grid; grid-template-columns: 118px 1fr; min-height: 92px; overflow: hidden;
+  border: 1px solid var(--border-strong); border-radius: 14px; background: #17181c;
+}
+[data-theme="light"] .tier-row { background: #20222a; }
+.tier-label {
+  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+  padding: 10px 8px; background: var(--tier-color); color: #17181c; font-family: "Space Grotesk", sans-serif;
+  font-size: 22px; font-weight: 700; text-align: center;
+}
+.tier-label-input {
+  width: 100%; border: 0; background: transparent; color: inherit; font: inherit; text-align: center;
+}
+.tier-label-input:focus { outline: 2px solid rgba(0,0,0,.45); outline-offset: -2px; }
+.tier-color-input { width: 34px; height: 22px; padding: 0; border: 0; background: transparent; cursor: pointer; }
+.tier-row-del {
+  position: absolute; top: 4px; right: 5px; width: 22px; height: 22px; border: 0; border-radius: 50%;
+  background: rgba(0,0,0,.22); color: #17181c; font-size: 15px; line-height: 1; cursor: pointer;
+}
+.tier-items {
+  display: flex; flex-wrap: wrap; align-content: flex-start; gap: 8px; padding: 10px;
+  min-height: 92px; transition: background .2s;
+}
+.tier-items.is-over { background: color-mix(in srgb, var(--accent) 13%, transparent); }
+.tier-empty { color: #8a8f9c; font-size: 12px; align-self: center; padding: 6px; }
+.tier-chip {
+  position: relative; display: flex; align-items: center; gap: 8px; max-width: 230px; min-height: 54px;
+  padding: 5px 9px 5px 5px; border: 1px solid var(--border-strong); border-radius: 12px;
+  background: var(--surface-2); color: var(--text); cursor: grab; user-select: none;
+}
+.tier-chip:active { cursor: grabbing; }
+.tier-chip.is-selected { border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 35%, transparent); }
+.tier-chip img, .tier-chip-fallback {
+  width: 44px; height: 44px; border-radius: 8px; object-fit: cover; flex: 0 0 auto; display: grid; place-items: center;
+}
+.tier-chip-fallback { background: linear-gradient(135deg, var(--violet), var(--pink)); color: #fff; font-weight: 800; }
+.tier-chip-text { display: grid; min-width: 0; line-height: 1.25; }
+.tier-chip-text b { font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; }
+.tier-chip-text small { font-size: 10px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; }
+.tier-chip-del {
+  position: absolute; top: -6px; right: -6px; width: 19px; height: 19px; border: 0; border-radius: 50%;
+  background: var(--pink); color: #17181c; font-weight: 800; line-height: 1; cursor: pointer;
+}
+.tier-pool-card {
+  max-width: 980px; margin: 16px auto 0; padding: 18px; border-radius: 20px;
+  background: var(--surface); border: 1px solid var(--border-strong);
+}
+.tier-pool-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.tier-pool-head h2 { margin: 0; font-size: 18px; }
+.tier-count { color: var(--muted); font-size: 12px; font-weight: 500; }
+.tier-pool-tools { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.tier-search input {
+  min-height: 40px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--border-strong);
+  background: var(--surface-2); color: var(--text);
+}
+.tier-pool-tools select {
+  min-height: 40px; border-radius: 10px; border: 1px solid var(--border-strong);
+  background: var(--surface-2); color: var(--text); padding: 0 8px;
+}
+.tier-custom-form { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0 4px; }
+.tier-custom-form input {
+  flex: 1; min-width: 240px; min-height: 40px; padding: 0 12px; border-radius: 10px;
+  border: 1px solid var(--border-strong); background: var(--surface-2); color: var(--text);
+}
+.tier-custom-form .btn { min-height: 40px; padding: 0 14px; font-size: 12px; }
+.tier-pool { padding: 10px 0 0; min-height: 64px; }
+.tier-profile-box {
+  margin-top: 18px; padding: 14px; border-radius: 14px;
+  background: var(--surface-2); border: 1px solid var(--border-strong);
+}
+.tier-profile-box h3 { margin: 0 0 4px; font-size: 15px; }
+.tier-profile-box p { margin: 0; color: var(--muted); font-size: 12px; }
+@media (max-width: 620px) {
+  .tier-row { grid-template-columns: 72px 1fr; }
+  .tier-label { font-size: 17px; padding: 8px 4px; }
+  .tier-chip { max-width: 100%; }
+  .tier-actions .btn { flex: 1; }
+}

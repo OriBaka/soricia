@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="vi" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Tự tạo Tier List nhạc và anime của riêng bạn trên Soricia: kéo thả xếp hạng S, A, B, C, D và chia sẻ qua trang cá nhân.">
+  <meta property="og:title" content="Soricia — Tier List tự do">
+  <meta property="og:description" content="Tự xếp hạng bài hát và anime yêu thích vào các hạng S, A, B, C, D theo gu của riêng bạn.">
+  <meta property="og:type" content="website">
+  <meta name="theme-color" content="#0b0c12">
+  <title>Soricia — Tier List tự do</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=73">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css?v=73">
+  <script src="data/data.js?v=73"></script>
+  <script src="data/config.js?v=73"></script>
+  <script src="assets/js/tierlist.js?v=73" defer></script>
+</head>
+<body data-page="tierlist">
+  <a class="skip-link" href="#main">Chuyển đến nội dung</a>
+  <div class="ambient" aria-hidden="true"><span></span><span></span><span></span></div>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html" aria-label="Soricia — về trang nhạc">
+        <span class="brand-mark" aria-hidden="true">S</span>
+        <span class="brand-name">SORICIA<span class="brand-dot">.</span></span>
+      </a>
+      <nav class="main-nav" aria-label="Điều hướng chính">
+        <a href="index.html">Âm nhạc</a>
+        <a href="anime.html">Anime</a>
+        <a href="tierlist.html" aria-current="page">Tier List</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="container tier-main">
+    <p id="tier-status" class="profile-status">Đang tải Tier List…</p>
+
+    <section id="tier-app" hidden>
+      <div class="tier-hero">
+        <p class="section-kicker">🏆 Tier List tự do</p>
+        <h1 id="tier-heading">Tier List của bạn</h1>
+        <p class="tier-owner" id="tier-owner"></p>
+        <p class="tier-save-status" id="tier-save-status" role="status" aria-live="polite"></p>
+
+        <div class="tier-edit-tools" id="tier-edit-tools" hidden>
+          <div class="field tier-title-field">
+            <label for="tier-title">Tên bảng xếp hạng của bạn</label>
+            <input id="tier-title" type="text" maxlength="60" placeholder="Ví dụ: Phonk gu tôi, Anime đỉnh nhất…">
+          </div>
+          <div class="tier-actions">
+            <button type="button" class="btn btn-ghost" id="tier-add-row">＋ Thêm hạng</button>
+            <button type="button" class="btn btn-ghost" id="tier-autofill">⚡ Xếp theo điểm của bạn</button>
+            <button type="button" class="btn btn-ghost" id="tier-copy-link">🔗 Copy link Tier List</button>
+            <a class="btn btn-ghost" id="tier-profile-link" href="index.html" hidden>👤 Trang cá nhân</a>
+            <button type="button" class="btn btn-ghost tier-danger" id="tier-reset">↺ Làm lại từ đầu</button>
+          </div>
+          <p class="tier-hint">Kéo thả mục vào từng hạng, hoặc <b>chạm để chọn một mục rồi chạm vào hạng</b> muốn xếp (dễ dùng trên điện thoại). Đổi tên/màu từng hạng và thêm hạng tuỳ thích — mọi thay đổi tự lưu.</p>
+        </div>
+        <p class="tier-hint" id="tier-view-hint" hidden>Đây là Tier List do chủ trang tự xếp theo gu riêng, không phải điểm cộng đồng.</p>
+      </div>
+
+      <div class="tier-board" id="tier-board" aria-label="Bảng Tier List"></div>
+
+      <section class="tier-pool-card" id="tier-pool-card">
+        <div class="tier-pool-head">
+          <h2>Chưa xếp <span class="tier-count" id="tier-pool-count"></span></h2>
+          <div class="tier-pool-tools" id="tier-pool-tools" hidden>
+            <label class="search tier-search">
+              <span class="sr-only">Tìm mục chưa xếp</span>
+              <input type="search" id="tier-search" placeholder="Tìm bài hát, anime…" autocomplete="off">
+            </label>
+            <label class="select-wrap">
+              <span class="sr-only">Lọc loại mục</span>
+              <select id="tier-kind">
+                <option value="all">Tất cả</option>
+                <option value="song">🎵 Nhạc</option>
+                <option value="anime">🎬 Anime</option>
+                <option value="custom">✍️ Mục tự do</option>
+              </select>
+            </label>
+          </div>
+        </div>
+        <form class="tier-custom-form" id="tier-custom-form" hidden>
+          <input id="tier-custom-title" type="text" maxlength="60" placeholder="Thêm mục tự do ngoài danh sách, ví dụ: Bài hát ngoài web, nhân vật yêu thích…">
+          <button type="submit" class="btn btn-ghost">＋ Thêm mục</button>
+        </form>
+        <div class="tier-items tier-pool" id="tier-pool" data-tier=""></div>
+        <p class="comment-sub" id="tier-pool-empty" hidden>Không còn mục nào chưa xếp. Muốn xếp lại, kéo mục từ các hạng về đây.</p>
+      </section>
+    </section>
+
+    <p class="profile-back"><a href="index.html">← Quay lại bảng xếp hạng nhạc</a> · <a href="anime.html">Xem anime</a></p>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div><span class="brand-name">SORICIA<span class="brand-dot">.</span></span><p>Nơi mọi người cùng khám phá, chấm điểm nhạc và anime.</p></div>
+      <div class="footer-links"><a href="#top">Lên đầu trang ↑</a></div>
+    </div>
+    <div class="container footer-bottom"><span>© 2026 Soricia</span></div>
+  </footer>
+</body>
+</html>
