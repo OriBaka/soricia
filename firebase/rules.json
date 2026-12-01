@@ -17,6 +17,9 @@
         },
         "avatar": {
           ".read": true
+        },
+        "tierlist": {
+          ".read": true
         }
       }
     },

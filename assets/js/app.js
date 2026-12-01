@@ -1229,6 +1229,7 @@
           : "Còn " + (myLevel.next - myLevel.exp) + " EXP nữa là lên Lv." + (myLevel.level + 1)} · Vote +${EXP_PER_VOTE} EXP/phiếu · Bình luận đầu tiên ở mỗi bài +${EXP_PER_COMMENT_ITEM} EXP</p>
         <div class="my-actions">
           <a class="btn btn-ghost" href="profile.html?u=${esc(viewerAuth.localId)}" target="_blank" rel="noopener">👤 Trang cá nhân của bạn</a>
+          <a class="btn btn-ghost" href="tierlist.html" target="_blank" rel="noopener">🏆 Tier List của bạn</a>
           <button type="button" class="btn btn-ghost" data-copy-profile="${esc(viewerAuth.localId)}">🔗 Copy link cá nhân</button>
         </div>
       </div>

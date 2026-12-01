@@ -137,10 +137,11 @@
       } catch (e) { /* chưa có avatar thì thôi */ }
     }
     const hasAvatar = typeof avatar === "string" && avatar.startsWith("data:image/");
-    const [nameRaw, votes, comments] = await Promise.all([
+    const [nameRaw, votes, comments, tierlistRaw] = await Promise.all([
       fetchJson("users/" + encodeURIComponent(uid) + "/name"),
       fetchJson("votes"),
-      fetchJson("comments")
+      fetchJson("comments"),
+      fetchJson("users/" + encodeURIComponent(uid) + "/tierlist")
     ]);
     const name = String(nameRaw || "").trim() || "Người chấm " + uid.slice(0, 5);
 
@@ -239,6 +240,19 @@
           <p class="avatar-status" id="avatar-status"></p>` : ""}
         </div>
       </div>
+      ${(() => {
+        const tiers = tierlistRaw && Array.isArray(tierlistRaw.tiers) ? tierlistRaw.tiers : [];
+        const placed = tiers.reduce((sum, tier) => sum + (Array.isArray(tier.items) ? tier.items.length : 0), 0);
+        const tierTitle = String((tierlistRaw && tierlistRaw.title) || "").trim();
+        return `<div class="tier-profile-box">
+          <h3>🏆 Tier List tự do</h3>
+          <p>${placed ? esc(tierTitle || "Tier List tự xếp") + " · đã xếp <b>" + placed + "</b> mục vào " + tiers.length + " hạng" : "Chưa xếp mục nào — bấm Xem để mở bảng Tier List."}</p>
+          <div class="my-actions">
+            <a class="btn btn-ghost" href="tierlist.html?u=${esc(uid)}">👀 Xem Tier List</a>
+            ${isMine ? '<a class="btn btn-ghost" href="tierlist.html">✏️ Tạo / sửa Tier List</a>' : ""}
+          </div>
+        </div>`;
+      })()}
       <div class="my-stats">
         <span>🎵 Đã vote <b>${songVotes.length}</b> bài hát</span>
         <span>🎬 Đã vote <b>${animeVotes.length}</b> anime</span>
