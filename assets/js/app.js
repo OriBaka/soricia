@@ -2092,15 +2092,39 @@
     flagListSwap("song");
   }
 
+  // Mỗi thể loại là một bảng xếp hạng riêng: không trộn bài khác thể loại vào chung một thứ hạng.
+  function songBoards(items) {
+    const active = state.songGenre;
+    if (active && active !== "Tất cả") {
+      return items.length ? [{ genre: active, items }] : [];
+    }
+    const order = uniqueGenres(songs);
+    const boards = order.map((genre) => ({
+      genre,
+      items: items.filter((item) => genresOf(item)[0] === genre)
+    })).filter((board) => board.items.length);
+    const placed = new Set(boards.flatMap((board) => board.items.map((item) => item.id)));
+    const rest = items.filter((item) => !placed.has(item.id));
+    if (rest.length) boards.push({ genre: "Khác", items: rest });
+    return boards;
+  }
+
   function renderSongs(animate) {
     if (!HAS_MUSIC) return;
     const shouldAnimate = animate === true && !REDUCED_MOTION;
     const items = sortItems(filterItems(songs, state.songGenre, state.songQuery, state.songVoteFilter, "song"), state.songSort, "song");
-    const rows = items.map((song, i) => ({ song, rank: i + 1, cover: displayImage(song) }));
+    const boards = songBoards(items);
+    let flatIndex = 0;
     updateVoteFilterChips("song");
     updateVoteProgress("song");
-    $("#music-list").innerHTML = rows.map(({ song, rank, cover }, i) => `
-      <li class="song${rank === 1 ? " is-top" : ""}${shouldAnimate ? " is-entering" : ""}" style="--i:${i}" data-item-id="${esc(song.id)}">
+    $("#music-list").innerHTML = boards.map((board) => {
+      const head = `<li class="genre-head" data-genre-head="${esc(board.genre)}">
+        <span class="genre-head-name">${esc(board.genre)}</span>
+        <span class="genre-head-meta">${board.items.length} bài · bảng xếp hạng riêng</span>
+      </li>`;
+      const rows = board.items.map((song, i) => ({ song, rank: i + 1, cover: displayImage(song) }));
+      return head + rows.map(({ song, rank, cover }) => `
+      <li class="song${rank === 1 ? " is-top" : ""}${shouldAnimate ? " is-entering" : ""}" style="--i:${flatIndex++}" data-item-id="${esc(song.id)}">
         <span class="song-rank${cover ? " has-image" : ""}" aria-label="Hạng ${rank}" title="Hạng ${rank}">
           ${cover ? `<img src="${esc(cover)}" alt="">` : ""}
           <b>#${String(rank).padStart(2, "0")}</b>
@@ -2129,6 +2153,7 @@
         ${scoreBlock(song)}
       </li>
     `).join("");
+    }).join("");
     wireImageReveal();
 
     $("#music-count").textContent = String(items.length);

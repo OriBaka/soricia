@@ -1235,3 +1235,22 @@ a.comment-author:hover { text-decoration: underline; }
   .today-card { padding: 14px; }
   .today-text b, .today-text small { max-width: 118px; }
 }
+
+/* ---------- Bảng xếp hạng tách riêng từng thể loại ---------- */
+.genre-head {
+  grid-column: 1 / -1;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  margin: 16px 0 2px; padding: 8px 12px; border-radius: 10px;
+  border-left: 3px solid var(--violet);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--violet) 16%, transparent), transparent 75%);
+}
+.genre-head:first-child { margin-top: 0; }
+.genre-head-name {
+  font-family: "Space Grotesk", sans-serif; font-size: 13px; font-weight: 800;
+  letter-spacing: .08em; text-transform: uppercase; color: var(--text);
+}
+.genre-head-meta { font-size: 11px; color: var(--muted); font-weight: 600; }
+@media (max-width: 620px) {
+  .genre-head { margin-top: 14px; padding: 7px 10px; }
+  .genre-head-name { font-size: 12px; }
+}
