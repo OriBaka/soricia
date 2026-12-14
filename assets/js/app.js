@@ -2340,6 +2340,85 @@
       .sort((a, b) => (a.hash < b.hash ? -1 : a.hash > b.hash ? 1 : 0))[0].song;
   }
 
+  // ---------- Cập nhật trong ngày (bài hát thêm/sửa hôm nay) ----------
+  function dayKey(value) {
+    const date = value instanceof Date ? value : new Date(value);
+    if (!Number.isFinite(date.getTime())) return "";
+    return date.getFullYear() + "-" + String(date.getMonth() + 1).padStart(2, "0") + "-" + String(date.getDate()).padStart(2, "0");
+  }
+
+  function todayItems() {
+    const today = dayKey(new Date());
+    return songs.map((song) => {
+      const added = Date.parse(song.addedAt || "") || 0;
+      const edited = Date.parse(song.updatedAt || "") || 0;
+      const stamp = Math.max(added, edited);
+      if (!stamp || dayKey(stamp) !== today) return null;
+      // Lệch vài giây khi vừa thêm xong vẫn tính là "mới thêm", chỉ khi sửa thật mới gắn nhãn "vừa chỉnh sửa".
+      return { song, stamp, editedToday: edited - added > 60000 };
+    }).filter(Boolean).sort((a, b) => b.stamp - a.stamp);
+  }
+
+  function focusSong(id) {
+    if (!HAS_MUSIC) return;
+    state.songGenre = "Tất cả";
+    state.songQuery = "";
+    state.songVoteFilter = "all";
+    const search = $("#music-search");
+    if (search) search.value = "";
+    renderAll(false);
+    const card = [...document.querySelectorAll("#music-list .song")].find((el) => el.dataset.itemId === id);
+    if (!card) return;
+    if (card.scrollIntoView) card.scrollIntoView({ block: "center", behavior: REDUCED_MOTION ? "auto" : "smooth" });
+    card.classList.add("is-linked");
+    window.setTimeout(() => card.classList.remove("is-linked"), 2600);
+  }
+
+  function renderTodayUpdates() {
+    const list = $("#today-list");
+    const empty = $("#today-empty");
+    if (!list || !HAS_MUSIC) return;
+    const today = new Date();
+    const dateLabel = $("#today-date");
+    if (dateLabel) dateLabel.textContent = "· " + String(today.getDate()).padStart(2, "0") + "/" + String(today.getMonth() + 1).padStart(2, "0");
+    const rows = todayItems();
+    const count = $("#today-count");
+    if (count) count.textContent = rows.length ? rows.length + " bài hát" : "";
+    list.innerHTML = rows.slice(0, 8).map(({ song, stamp, editedToday }) => {
+      const cover = displayImage(song);
+      const time = new Date(stamp);
+      const clock = String(time.getHours()).padStart(2, "0") + ":" + String(time.getMinutes()).padStart(2, "0");
+      return `<li>
+        <button type="button" class="today-item" data-today-id="${esc(song.id)}" aria-label="Xem bài ${esc(song.title)} trong bảng xếp hạng">
+          <span class="today-thumb${cover ? " has-image" : ""}">${cover ? `<img src="${esc(cover)}" alt="">` : `<span aria-hidden="true">♪</span>`}</span>
+          <span class="today-text">
+            <b>${esc(song.title)}</b>
+            <small>${esc(song.artist || "Chưa rõ nghệ sĩ")} · ${clock}</small>
+          </span>
+          <span class="today-tag${editedToday ? " is-edited" : ""}">${editedToday ? "Vừa chỉnh sửa" : "Mới thêm"}</span>
+        </button>
+      </li>`;
+    }).join("");
+    if (rows.length > 8) {
+      const more = document.createElement("li");
+      more.className = "today-more";
+      more.textContent = "+" + (rows.length - 8) + " bài khác hôm nay";
+      list.appendChild(more);
+    }
+    list.querySelectorAll("[data-today-id]").forEach((button) => {
+      button.addEventListener("click", () => focusSong(button.dataset.todayId));
+    });
+    const syncedToday = dayKey(currentVersion) === dayKey(today);
+    if (empty) {
+      empty.hidden = rows.length > 0;
+      empty.textContent = rows.length
+        ? ""
+        : syncedToday
+          ? "Hôm nay danh sách vừa được đồng bộ lên web, nhưng chưa có bài nào được thêm hay sửa riêng lẻ — bảng xếp hạng giữ nguyên như hôm qua."
+          : "Hôm nay chưa có bài hát nào được thêm hay chỉnh sửa — bảng xếp hạng vẫn như hôm qua. Nghe lại vài bài điểm cao nhé!";
+    }
+  }
+
   function renderDailyPick() {
     const box = $("#daily-box");
     if (!box) return;
@@ -2362,6 +2441,7 @@
     renderAnime(shouldAnimate);
     fillHeroAndStats();
     renderDailyPick();
+    renderTodayUpdates();
     const genres = uniqueGenres(HAS_MUSIC && HAS_ANIME ? [...songs, ...anime] : HAS_MUSIC ? songs : anime);
     $("#genre-options").innerHTML = genres.map((g) => `<option value="${esc(g)}"></option>`).join("");
     if (HAS_MUSIC) {

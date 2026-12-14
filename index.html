@@ -10,14 +10,14 @@
   <meta property="og:url" content="https://oribaka.github.io/soricia/">
   <meta name="theme-color" content="#0b0c12">
   <title>Soricia — Khám phá & chấm điểm nhạc</title>
-  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=73">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=74">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/style.css?v=73">
-  <script src="data/data.js?v=73"></script>
-  <script src="data/config.js?v=73"></script>
-  <script src="assets/js/app.js?v=73" defer></script>
+  <link rel="stylesheet" href="assets/css/style.css?v=74">
+  <script src="data/data.js?v=74"></script>
+  <script src="data/config.js?v=74"></script>
+  <script src="assets/js/app.js?v=74" defer></script>
 </head>
 <body data-page="music">
   <a class="skip-link" href="#main">Chuyển đến nội dung</a>
@@ -89,6 +89,19 @@
         <div class="stat"><strong data-stat="songs">0</strong><span>Bài hát trong bảng xếp hạng</span></div>
         <div class="stat"><strong data-stat="genres">0</strong><span>Thể loại âm nhạc</span></div>
         <div class="stat" data-score-stat><strong data-stat="avg">0</strong><span>Điểm trung bình / 10</span></div>
+      </div>
+    </section>
+
+    <section class="today-section" id="today" aria-labelledby="today-title">
+      <div class="container">
+        <div class="today-card reveal">
+          <div class="today-head">
+            <h2 id="today-title">🆕 Cập nhật hôm nay <span class="today-date" id="today-date"></span></h2>
+            <span class="today-count" id="today-count"></span>
+          </div>
+          <ul class="today-list" id="today-list"></ul>
+          <p class="today-empty" id="today-empty" hidden></p>
+        </div>
       </div>
     </section>
 
