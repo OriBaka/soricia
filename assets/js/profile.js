@@ -128,6 +128,8 @@
 
     const me = storedAuth();
     const isMine = !!(me && me.localId === uid);
+    let eggFound = false;
+    try { eggFound = !!localStorage.getItem("soricia.egg.v1"); } catch (e) { eggFound = false; }
     let avatar = await fetchJson("users/" + encodeURIComponent(uid) + "/avatar");
     if (!avatar && isMine) {
       try {
@@ -259,6 +261,7 @@
         <span>💬 <b>${myComments.length}</b> bình luận (${commentedItems} bài)</span>
         <span>🏆 Hạng EXP: <b>${rank ? "#" + rank : "—"}</b></span>
         <span>🖼 Khung: <b>${esc(level.emoji)} ${esc(level.realm)}</b></span>
+        ${isMine && eggFound ? '<span class="egg-secret-chip">🌙 Danh hiệu ẩn: <b>Kẻ Dò Đường</b></span>' : ""}
       </div>
       <h3 class="my-heading">Bài hát đã vote</h3>
       ${songVotes.length ? songVotes.slice().sort(byScore).slice(0, 50).map(voteRow).join("") : '<p class="comment-sub">Chưa vote bài hát nào.</p>'}
