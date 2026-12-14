@@ -1256,6 +1256,37 @@ a.comment-author:hover { text-decoration: underline; }
 }
 
 /* ---------- 🥚 Bí mật nhỏ của Soricia ---------- */
+.brand { position: relative; }
+.brand.is-egg-tapped .brand-mark { animation: eggTap .42s cubic-bezier(.34,1.4,.5,1); }
+@keyframes eggTap {
+  0%, 100% { transform: rotate(0) scale(1); }
+  35% { transform: rotate(-9deg) scale(1.09); }
+  70% { transform: rotate(7deg) scale(1.04); }
+}
+.egg-hint-bar {
+  max-width: 620px; margin: 22px auto 38px; padding: 0 16px; text-align: center;
+}
+.egg-hint-btn {
+  display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 99px;
+  border: 1px dashed var(--border-strong); background: transparent; color: var(--muted);
+  font-family: inherit; font-size: 11.5px; font-weight: 600; cursor: pointer;
+  transition: border-color .2s, color .2s;
+}
+.egg-hint-btn:hover { border-color: var(--violet); color: var(--text); }
+.egg-hint-btn span { color: var(--violet); font-weight: 800; }
+.egg-hint-btn.is-found { border-style: solid; border-color: color-mix(in srgb, var(--violet) 45%, transparent); color: var(--text); }
+.egg-hint-text {
+  margin: 8px auto 0; max-width: 430px; font-size: 12px; line-height: 1.6; color: var(--accent);
+}
+.egg-ways {
+  list-style: none; margin: 0 0 12px; padding: 10px 12px; border-radius: 12px; text-align: left;
+  background: var(--surface-2); border: 1px solid var(--border-strong);
+  display: grid; gap: 6px; font-size: 12px; color: var(--muted);
+}
+.egg-ways li::before { content: "·"; margin-right: 7px; color: var(--violet); font-weight: 800; }
+@media (prefers-reduced-motion: reduce) {
+  .brand.is-egg-tapped .brand-mark { animation: none; }
+}
 .egg-brand-mark { margin-left: 6px; font-size: 13px; vertical-align: middle; }
 .egg-overlay { position: fixed; inset: 0; z-index: 150; display: grid; place-items: center; padding: 18px; }
 .egg-overlay[hidden] { display: none; }
