@@ -10,15 +10,15 @@
   <meta property="og:url" content="https://oribaka.github.io/soricia/">
   <meta name="theme-color" content="#0b0c12">
   <title>Soricia — Khám phá & chấm điểm nhạc</title>
-  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=77">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=78">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/style.css?v=77">
-  <script src="data/data.js?v=77"></script>
-  <script src="data/config.js?v=77"></script>
-  <script src="assets/js/app.js?v=77" defer></script>
-  <script src="assets/js/easter-egg.js?v=77" defer></script>
+  <link rel="stylesheet" href="assets/css/style.css?v=78">
+  <script src="data/data.js?v=78"></script>
+  <script src="data/config.js?v=78"></script>
+  <script src="assets/js/app.js?v=78" defer></script>
+  <script src="assets/js/easter-egg.js?v=78" defer></script>
 </head>
 <body data-page="music">
   <a class="skip-link" href="#main">Chuyển đến nội dung</a>
@@ -59,7 +59,7 @@
         <div class="hero-copy">
           <p class="eyebrow"><span class="pulse" aria-hidden="true"></span> Bình chọn âm nhạc · <span id="hero-year">2026</span></p>
           <h1>Khám phá nhạc<br><em>rồi cùng chấm điểm.</em></h1>
-          <p class="hero-lead">Bảng xếp hạng Phonk do cộng đồng bình chọn. Nghe thử, gửi điểm của bạn và xem điểm số thay đổi ngay trên trang.</p>
+          <p class="hero-lead" id="hero-lead">Trang Phonk của Soricia — bảng xếp hạng do cộng đồng bình chọn. Nghe thử, gửi điểm của bạn, muốn dòng nhạc khác thì bấm nút thể loại bên dưới.</p>
           <div class="hero-actions">
             <a class="btn btn-primary" href="#music">Khám phá âm nhạc <span aria-hidden="true">↗</span></a>
             <a class="btn btn-ghost" href="anime.html">Xem danh sách anime</a>
@@ -110,9 +110,9 @@
       <div class="container">
         <div class="section-head reveal">
           <div>
-            <p class="section-kicker">01 / Âm nhạc</p>
-            <h2 id="music-title">Bài hát xếp hạng theo thể loại</h2>
-            <p class="section-desc" id="music-desc-rank">Mỗi thể loại có <strong>bảng xếp hạng riêng</strong> theo điểm vote cộng đồng — bài khác thể loại không bao giờ xếp chung với nhau. Trong từng bảng, mỗi bài một hạng riêng và bài cùng điểm được xếp ngẫu nhiên.</p>
+            <p class="section-kicker" id="music-kicker">01 / Phonk</p>
+            <h2 id="music-title">Bảng xếp hạng Phonk</h2>
+            <p class="section-desc" id="music-desc-rank">Bảng xếp hạng riêng của <strong>Phonk</strong> theo điểm vote cộng đồng — bài thể loại khác không bao giờ xếp chung. Muốn vote dòng nhạc khác, bấm nút thể loại ngay bên dưới để qua trang của dòng đó.</p>
             <p class="section-desc vote-desc" id="music-desc-vote" hidden>Chấm điểm 1–10 cho từng bài. Điểm cộng đồng và điểm gốc chỉ hiện sau khi bạn gửi phiếu.</p>
           </div>
           <div class="section-side">
@@ -120,6 +120,8 @@
             <button class="btn-add" type="button" data-open-editor="song">+ Thêm bài hát</button>
           </div>
         </div>
+
+        <nav class="genre-pages" id="genre-pages" aria-label="Chuyển trang thể loại nhạc"></nav>
 
         <div class="view-tabs" id="music-tabs" role="tablist" aria-label="Chế độ xem bài hát">
           <button class="view-tab is-active" type="button" data-view="rank" role="tab" aria-selected="true">Bảng xếp hạng</button>
@@ -133,7 +135,6 @@
 
         <div class="toolbar reveal">
           <div class="filter-groups">
-            <div class="chips" id="music-filters" role="group" aria-label="Lọc bài hát theo thể loại"></div>
             <div class="chips vote-filters" id="music-vote-filters" role="group" aria-label="Lọc bài hát theo trạng thái vote"></div>
           </div>
           <div class="toolbar-right">

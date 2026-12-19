@@ -1344,3 +1344,33 @@ body.egg-open { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   .egg-overlay.is-open .egg-card { animation: none; }
 }
+
+/* ---------- Thanh chọn trang thể loại (Phonk là trang khởi đầu) ---------- */
+.genre-pages {
+  display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0 2px;
+}
+.genre-pages-label {
+  align-self: center; margin-right: 2px; font-size: 10.5px; font-weight: 800;
+  letter-spacing: .12em; text-transform: uppercase; color: var(--muted);
+}
+.genre-page {
+  display: inline-flex; align-items: center; gap: 8px; padding: 9px 15px; border-radius: 99px;
+  border: 1px solid var(--border-strong); background: var(--surface); color: var(--muted);
+  font-family: inherit; font-size: 13px; font-weight: 700; letter-spacing: .01em; cursor: pointer;
+  transition: color .2s, border-color .2s, background .2s, transform .2s;
+}
+.genre-page span {
+  padding: 1px 7px; border-radius: 99px; font-size: 10px; font-weight: 800;
+  background: var(--surface-2); color: var(--muted); border: 1px solid var(--border-strong);
+}
+.genre-page:hover { color: var(--text); border-color: color-mix(in srgb, var(--violet) 55%, transparent); transform: translateY(-1px); }
+.genre-page.is-active {
+  color: #fff; border-color: transparent;
+  background: linear-gradient(135deg, var(--violet), var(--pink));
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--violet) 32%, transparent);
+}
+.genre-page.is-active span { background: rgba(255, 255, 255, .22); border-color: transparent; color: #fff; }
+@media (max-width: 620px) {
+  .genre-pages { gap: 7px; margin-top: 16px; }
+  .genre-page { padding: 8px 13px; font-size: 12px; min-height: 38px; }
+}
