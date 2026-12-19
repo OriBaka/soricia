@@ -1438,8 +1438,14 @@
     const prefix = kind === "song" ? "song" : "anime";
     state[prefix + "VoteFilter"] = "all";
     state[prefix + "Query"] = "";
-    state[prefix + "Genre"] = "Tất cả";
-    if (kind === "anime") state.animeStatusFilter = "Tất cả";
+    if (kind === "song") {
+      const genre = genresOf(item)[0] || defaultMusicGenre();
+      state.songGenre = genre;
+      writeGenreUrl(genre, false, true);
+    } else {
+      state.animeGenre = "Tất cả";
+      state.animeStatusFilter = "Tất cả";
+    }
     const input = $("#" + prefix + "-search");
     if (input) input.value = "";
     renderAll();
@@ -1963,6 +1969,123 @@
   const uniqueGenres = (items) => [...new Set(items.flatMap(genresOf))]
     .sort((a, b) => String(a).localeCompare(String(b), "vi"));
 
+  // ---------- Trang thể loại: Phonk là trang khởi đầu, nút thể loại để qua trang khác ----------
+  function defaultMusicGenre() {
+    const list = uniqueGenres(songs);
+    if (!list.length) return "Tất cả";
+    return list.find((genre) => fold(genre) === "phonk") || list[0];
+  }
+
+  function genreFromUrl() {
+    if (!HAS_MUSIC) return "";
+    let raw = "";
+    try { raw = new URLSearchParams(window.location.search).get("genre") || ""; } catch (e) { raw = ""; }
+    if (!raw) return "";
+    const slug = (value) => fold(value).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    const want = slug(raw);
+    const list = uniqueGenres(songs);
+    return list.find((genre) => slug(genre) === want) || "";
+  }
+
+  function writeGenreUrl(genre, push, keepHash) {
+    if (!HAS_MUSIC || !genre || genre === "Tất cả") return;
+    try {
+      const url = new URL(window.location.href);
+      if (url.searchParams.get("genre") === genre) return;
+      url.searchParams.set("genre", genre);
+      // Giữ #item=... khi mở link chia sẻ, chỉ bỏ khi người xem tự đổi thể loại.
+      if (!keepHash) url.hash = "";
+      const target = url.pathname + url.search + (keepHash ? url.hash : "");
+      if (push) window.history.pushState({ genre }, "", target);
+      else window.history.replaceState({ genre }, "", target);
+    } catch (e) { /* trình duyệt cũ thì thôi */ }
+  }
+
+  function scrollToMusic() {
+    const section = $("#music");
+    if (section && section.scrollIntoView) {
+      section.scrollIntoView({ block: "start", behavior: REDUCED_MOTION ? "auto" : "smooth" });
+    }
+  }
+
+  function setMusicGenre(genre, options) {
+    const opts = options || {};
+    if (!HAS_MUSIC || !genre) return;
+    if (genre === state.songGenre) {
+      if (opts.scroll) scrollToMusic();
+      return;
+    }
+    state.songGenre = genre;
+    state.songQuery = "";
+    const input = $("#music-search");
+    if (input) input.value = "";
+    writeGenreUrl(genre, true);
+    renderAll(true);
+    flagListSwap("song");
+    if (opts.scroll) scrollToMusic();
+  }
+
+  function renderGenrePages() {
+    const nav = $("#genre-pages");
+    if (!nav || !HAS_MUSIC) return;
+    const list = uniqueGenres(songs);
+    const label = `<span class="genre-pages-label">Chọn dòng nhạc</span>`;
+    nav.innerHTML = label + list.map((genre) => {
+      const count = songs.filter((song) => genresOf(song).includes(genre)).length;
+      const active = genre === state.songGenre;
+      return `<button type="button" class="genre-page${active ? " is-active" : ""}" data-genre-page="${esc(genre)}" aria-pressed="${active}"${active ? ' aria-current="page"' : ""}>${esc(genre)}<span>${count}</span></button>`;
+    }).join("");
+    nav.querySelectorAll("[data-genre-page]").forEach((button) => {
+      button.addEventListener("click", () => setMusicGenre(button.dataset.genrePage, { scroll: true }));
+    });
+  }
+
+  // Bài hát thuộc trang thể loại đang mở (dùng cho danh sách, thống kê, bài nổi bật, bài hôm nay).
+  function pageSongs() {
+    if (!HAS_MUSIC) return songs;
+    const genre = currentMusicGenre();
+    if (!genre) return songs;
+    const list = songs.filter((song) => genresOf(song).includes(genre));
+    return list.length ? list : songs;
+  }
+
+  function currentMusicGenre() {
+    const list = uniqueGenres(songs);
+    if (!list.length) return "";
+    return list.includes(state.songGenre) ? state.songGenre : defaultMusicGenre();
+  }
+
+  function renderGenreHeading() {
+    if (!HAS_MUSIC) return;
+    const genre = currentMusicGenre();
+    if (!genre) return;
+    const kicker = $("#music-kicker");
+    if (kicker) kicker.textContent = "01 / " + genre;
+    const title = $("#music-title");
+    if (title) title.textContent = "Bảng xếp hạng " + genre;
+    const desc = $("#music-desc-rank");
+    if (desc) desc.innerHTML = `Bảng xếp hạng riêng của <strong>${esc(genre)}</strong> theo điểm vote cộng đồng — bài thể loại khác không bao giờ xếp chung. Muốn vote dòng nhạc khác, bấm nút thể loại ngay bên dưới để qua trang của dòng đó.`;
+    const lead = $("#hero-lead");
+    if (lead) lead.innerHTML = `Trang <strong>${esc(genre)}</strong> của Soricia — bảng xếp hạng do cộng đồng bình chọn. Nghe thử, gửi điểm của bạn, muốn dòng nhạc khác thì bấm nút thể loại bên dưới.`;
+    document.title = "Soricia — Bảng xếp hạng " + genre;
+  }
+
+  function initMusicGenre() {
+    if (!HAS_MUSIC) return;
+    state.songGenre = genreFromUrl() || defaultMusicGenre();
+    writeGenreUrl(state.songGenre, false, true);
+    window.addEventListener("popstate", () => {
+      const genre = genreFromUrl() || defaultMusicGenre();
+      if (!genre || genre === state.songGenre) return;
+      state.songGenre = genre;
+      state.songQuery = "";
+      const input = $("#music-search");
+      if (input) input.value = "";
+      renderAll(true);
+      flagListSwap("song");
+    });
+  }
+
   function makeChips(container, genres, active, onSelect, counts) {
     container.innerHTML = ["Tất cả", ...genres].map((genre) => {
       const count = counts && counts[genre] != null
@@ -1992,8 +2115,12 @@
 
   function voteFilterCounts(kind = "song") {
     const { items, mine } = voteContext(kind);
-    const voted = items.filter((item) => mine[voteKey(item, kind)] != null).length;
-    return { all: items.length, voted, unvoted: items.length - voted };
+    // Trang thể loại chỉ tính bài trong trang đó, để "Đã vote X" khớp với danh sách đang xem.
+    const scoped = kind === "song" && state.songGenre && state.songGenre !== "Tất cả"
+      ? items.filter((item) => genresOf(item).includes(state.songGenre))
+      : items;
+    const voted = scoped.filter((item) => mine[voteKey(item, kind)] != null).length;
+    return { all: scoped.length, voted, unvoted: scoped.length - voted };
   }
 
   function updateVoteFilterChips(kind = "song") {
@@ -2030,7 +2157,10 @@
     const prefix = kind === "song" ? "music" : "anime";
     const wrap = $("#" + prefix + "-progress");
     if (!wrap) return;
-    const list = kind === "song" ? songs : anime;
+    const all = kind === "song" ? songs : anime;
+    const list = kind === "song" && state.songGenre && state.songGenre !== "Tất cả"
+      ? all.filter((item) => genresOf(item).includes(state.songGenre))
+      : all;
     const mine = kind === "song" ? myVotes : myAnimeVotes;
     const voted = list.filter((item) => mine[voteKey(item, kind)] != null).length;
     const total = list.length;
@@ -2118,10 +2248,11 @@
     updateVoteFilterChips("song");
     updateVoteProgress("song");
     $("#music-list").innerHTML = boards.map((board) => {
-      const head = `<li class="genre-head" data-genre-head="${esc(board.genre)}">
+      // Mỗi trang chỉ có một thể loại nên không cần tiêu đề lặp lại; chỉ hiện khi có nhiều bảng.
+      const head = boards.length > 1 ? `<li class="genre-head" data-genre-head="${esc(board.genre)}">
         <span class="genre-head-name">${esc(board.genre)}</span>
         <span class="genre-head-meta">${board.items.length} bài · bảng xếp hạng riêng</span>
-      </li>`;
+      </li>` : "";
       const rows = board.items.map((song, i) => ({ song, rank: i + 1, cover: displayImage(song) }));
       return head + rows.map(({ song, rank, cover }) => `
       <li class="song${rank === 1 ? " is-top" : ""}${shouldAnimate ? " is-entering" : ""}" style="--i:${flatIndex++}" data-item-id="${esc(song.id)}">
@@ -2306,7 +2437,7 @@
   }
 
   function fillHeroAndStats() {
-    const bestSong = [...songs].sort((a, b) => (Number(b.score ?? -1) - Number(a.score ?? -1)))[0];
+    const bestSong = [...pageSongs()].sort((a, b) => (Number(b.score ?? -1) - Number(a.score ?? -1)))[0];
     const bestAnime = [...anime].sort((a, b) => (Number(b.score ?? -1) - Number(a.score ?? -1)))[0];
     if (HAS_MUSIC && $("#hero-song-title")) {
       if (bestSong) {
@@ -2337,7 +2468,7 @@
     const shown = HAS_MUSIC && HAS_ANIME ? [...songs, ...anime] : HAS_MUSIC ? songs : anime;
     const allScores = shown.map((item) => normalizeScore(item.score)).filter((score) => score != null);
     const avg = allScores.length ? allScores.reduce((a, b) => a + b, 0) / allScores.length : null;
-    setStat("songs", songs.length);
+    setStat("songs", HAS_MUSIC ? pageSongs().length : songs.length);
     setStat("anime", anime.length);
     setStat("genres", new Set(shown.map((item) => item.genre).filter(Boolean)).size);
     setStat("avg", allScores.length ? fmt(avg) : "—");
@@ -2358,9 +2489,10 @@
   }
 
   function pickDailySong() {
-    if (!songs.length) return null;
+    const pool = pageSongs();
+    if (!pool.length) return null;
     const seed = dailySeed();
-    return songs
+    return pool
       .map((song) => ({ song, hash: hashText(seed + "|" + voteKey(song, "song")) }))
       .sort((a, b) => (a.hash < b.hash ? -1 : a.hash > b.hash ? 1 : 0))[0].song;
   }
@@ -2386,7 +2518,9 @@
 
   function focusSong(id) {
     if (!HAS_MUSIC) return;
-    state.songGenre = "Tất cả";
+    const picked = songs.find((song) => song.id === id);
+    state.songGenre = (picked && genresOf(picked)[0]) || defaultMusicGenre();
+    writeGenreUrl(state.songGenre, false, true);
     state.songQuery = "";
     state.songVoteFilter = "all";
     const search = $("#music-search");
@@ -2458,7 +2592,7 @@
   function renderAll(animate) {
     const shouldAnimate = animate === true || (animate !== false && animateNextRender && !REDUCED_MOTION);
     animateNextRender = false;
-    if (HAS_MUSIC && state.songGenre !== "Tất cả" && !uniqueGenres(songs).includes(state.songGenre)) state.songGenre = "Tất cả";
+    if (HAS_MUSIC && !uniqueGenres(songs).includes(state.songGenre)) state.songGenre = defaultMusicGenre();
     if (HAS_ANIME && state.animeGenre !== "Tất cả" && !uniqueGenres(anime).includes(state.animeGenre)) state.animeGenre = "Tất cả";
     if (HAS_ANIME && state.animeStatusFilter !== "Tất cả"
       && !new Set(anime.map(animeStatus)).has(state.animeStatusFilter)) state.animeStatusFilter = "Tất cả";
@@ -2470,7 +2604,8 @@
     const genres = uniqueGenres(HAS_MUSIC && HAS_ANIME ? [...songs, ...anime] : HAS_MUSIC ? songs : anime);
     $("#genre-options").innerHTML = genres.map((g) => `<option value="${esc(g)}"></option>`).join("");
     if (HAS_MUSIC) {
-      makeChips($("#music-filters"), uniqueGenres(songs), state.songGenre, (g) => { state.songGenre = g; renderSongs(true); flagListSwap("song"); });
+      renderGenrePages();
+      renderGenreHeading();
       renderVoteFilterChips("song");
     }
     if (HAS_ANIME) {
@@ -3588,6 +3723,7 @@
       $("#anime-sort").addEventListener("change", (e) => { state.animeSort = e.target.value; renderAnime(true); flagListSwap("anime"); });
     }
     await hydrateImageCache();
+    initMusicGenre();
     renderAll();
     animateStats();
     loadComments();
