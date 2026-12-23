@@ -16,17 +16,18 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="https://oribaka.github.io/soricia/assets/share/og-soricia.jpg">
   <title>Soricia — Khám phá & chấm điểm anime</title>
-  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=81">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=82">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/style.css?v=81">
-  <script src="data/data.js?v=81"></script>
-  <script src="data/config.js?v=81"></script>
-  <script src="assets/js/share-card.js?v=81" defer></script>
-  <script src="assets/js/achievements.js?v=81" defer></script>
-  <script src="assets/js/app.js?v=81" defer></script>
-  <script src="assets/js/easter-egg.js?v=81" defer></script>
+  <link rel="stylesheet" href="assets/css/style.css?v=82">
+  <script src="data/data.js?v=82"></script>
+  <script src="data/config.js?v=82"></script>
+  <script src="assets/js/share-card.js?v=82" defer></script>
+  <script src="assets/js/achievements.js?v=82" defer></script>
+  <script src="assets/js/app.js?v=82" defer></script>
+  <script src="assets/js/easter-egg.js?v=82" defer></script>
+  <script src="assets/js/global-search.js?v=82" defer></script>
 </head>
 <body data-page="anime">
   <a class="skip-link" href="#main">Chuyển đến nội dung</a>
@@ -50,6 +51,7 @@
       <button class="account-btn" id="my-btn" type="button" aria-haspopup="dialog" aria-controls="my-modal" hidden>
         <span aria-hidden="true">⭐</span><span>Của tôi</span>
       </button>
+      <button class="search-btn" id="search-open" type="button" aria-label="Tìm kiếm toàn trang (phím /)" title="Tìm kiếm (phím /)">🔍</button>
       <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Đổi giao diện sáng/tối" title="Đổi giao diện">
         <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.4 14.5A8.6 8.6 0 0 1 9.5 3.6 8.6 8.6 0 1 0 20.4 14.5Z"/></svg>
         <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.4M12 19.6V22M4.9 4.9l1.7 1.7M17.4 17.4l1.7 1.7M2 12h2.4M19.6 12H22M4.9 19.1l1.7-1.7M17.4 6.6l1.7-1.7"/></svg>
@@ -332,6 +334,14 @@
       </div>
     </div>
   </div>
+
+  <nav class="mobile-nav" aria-label="Điều hướng nhanh cho điện thoại">
+    <a href="index.html" data-nav="music"><span aria-hidden="true">🎵</span>Nhạc</a>
+    <a href="anime.html" data-nav="anime"><span aria-hidden="true">🎬</span>Anime</a>
+    <a href="tierlist.html" data-nav="tier"><span aria-hidden="true">🏆</span>Tier</a>
+    <button type="button" data-global-search><span aria-hidden="true">🔍</span>Tìm</button>
+    <a href="profile.html" data-nav="me"><span aria-hidden="true">👤</span>Của tôi</a>
+  </nav>
 <!-- 🥚 Bí mật nhỏ: chạm 3 lần vào logo, giữ logo ~1 giây, gõ "soricia", hoặc ↑ ↑ ↓ ↓ ← → ← → B A. -->
 </body>
 </html>
