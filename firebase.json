@@ -1,5 +1,6 @@
 {
   "database": {
+    "instance": "soricia-default-rtdb",
     "rules": "firebase/rules.json"
   }
 }
