@@ -1137,6 +1137,29 @@
     renderReclaimList();
   }
 
+  // Số mục trong Tier List của chính mình (đọc công khai, phục vụ huy hiệu).
+  let myTierCache = { uid: "", count: 0, loaded: false };
+  function loadMyTierItems(uid) {
+    if (!FIREBASE_URL || !uid) return;
+    if (myTierCache.uid === uid && myTierCache.loaded) return;
+    myTierCache = { uid, count: 0, loaded: false };
+    fetch(firebaseUrl("users/" + encodeURIComponent(uid) + "/tierlist"))
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        const tiers = data && Array.isArray(data.tiers) ? data.tiers : [];
+        myTierCache = {
+          uid,
+          count: tiers.reduce((sum, tier) => sum + (Array.isArray(tier.items) ? tier.items.length : 0), 0),
+          loaded: true
+        };
+        renderMyPage();
+      })
+      .catch(() => {
+        myTierCache = { uid, count: 0, loaded: true };
+        renderMyPage();
+      });
+  }
+
   function renderMyPage() {
     const box = $("#my-content");
     if (!box) return;
@@ -1182,6 +1205,7 @@
       const count = voteHistogram[score] || 0;
       return `<div class="hist-row"><span class="hist-score">${score}</span><span class="hist-bar"><span style="width:${Math.round(count / histMax * 100)}%"></span></span><span class="hist-count">${count}</span></div>`;
     }).join("");
+    loadMyTierItems(viewerAuth.localId);
     if (viewerAuth.displayName) voterNames[viewerAuth.localId] = viewerAuth.displayName;
     const topVoters = Object.entries(voterCounts)
       .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
@@ -1238,6 +1262,19 @@
         <span>🎬 Đã vote <b>${animeEntries.length}</b> anime (TB ${avgOf(animeEntries)})</span>
         <span>💬 <b>${comments.length}</b> bình luận</span>
       </div>
+      ${(() => {
+        if (!window.SORICIA_BADGES) return "";
+        let eggFound = false;
+        try { eggFound = !!localStorage.getItem("soricia.egg.v1"); } catch (e) { eggFound = false; }
+        return window.SORICIA_BADGES.renderHtml({
+          votes: songEntries.length,
+          anime: animeEntries.length,
+          comments: comments.length,
+          level: myLevel.level,
+          tierItems: myTierCache.uid === viewerAuth.localId ? myTierCache.count : 0,
+          egg: eggFound
+        }, { includeLocal: true, title: "Huy hiệu của bạn" });
+      })()}
       <h3 class="my-heading">Bài hát tôi đã vote</h3>
       ${songEntries.length ? songEntries.map(rowFor("song")).join("") : '<p class="comment-sub">Bạn chưa vote bài hát nào. Ra danh sách nghe và chấm thử nhé!</p>'}
       <h3 class="my-heading">Anime tôi đã vote</h3>

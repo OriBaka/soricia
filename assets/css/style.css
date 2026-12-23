@@ -1411,3 +1411,35 @@ body.share-card-open { overflow: hidden; }
   .share-card-dialog { padding: 16px 14px 14px; }
   .share-card-preview { max-height: 46vh; }
 }
+
+/* ---------- 🏅 Huy hiệu ---------- */
+.badge-block { margin: 16px 0 6px; }
+.badge-head {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 10px;
+  margin-bottom: 10px;
+}
+.badge-head h3 { margin: 0; font-size: 15px; }
+.badge-count { font-size: 12px; font-weight: 800; color: var(--accent); }
+.badge-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px;
+}
+.badge {
+  display: grid; gap: 3px; padding: 11px 10px; border-radius: 12px; text-align: center;
+  background: var(--surface-2); border: 1px solid var(--border-strong);
+  transition: transform .2s, border-color .2s;
+}
+.badge:hover { transform: translateY(-2px); }
+.badge-emoji { font-size: 22px; line-height: 1.1; }
+.badge-name { font-size: 11.5px; font-weight: 700; line-height: 1.3; }
+.badge-note { font-size: 10px; color: var(--muted); }
+.badge.is-unlocked {
+  border-color: color-mix(in srgb, var(--violet) 50%, transparent);
+  background: linear-gradient(160deg, color-mix(in srgb, var(--violet) 16%, transparent), var(--surface-2));
+}
+.badge.is-unlocked .badge-note { color: var(--accent); font-weight: 700; }
+.badge.is-locked { opacity: .62; }
+.badge.is-locked .badge-emoji { filter: grayscale(1); }
+@media (max-width: 620px) {
+  .badge-grid { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 7px; }
+  .badge { padding: 9px 8px; }
+}
