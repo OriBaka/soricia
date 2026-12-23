@@ -41,6 +41,8 @@ Bạn có thể để file `data.js` trên Google Drive và nhắn mình cập n
 
 Ảnh trong `data.js` có thể là `data:image/...` (đã nén) hoặc URL `https://` công khai; ảnh chỉ nằm riêng trong Drive sẽ không tải được trên web công khai.
 
+Tagline ở `profile.tagline` trong `data.js` được hiển thị ở chân trang của cả 4 trang (`assets/js/site-info.js`); không có tagline thì web giữ câu mặc định. Sau mỗi lần đồng bộ, chạy `node tools/extract-covers.js` để tách ảnh base64 sang `assets/covers/` và tăng `?v=` trong cả 4 file HTML.
+
 ## Tự động cập nhật lên web (không cần sửa file / nhắn mình)
 
 Sau khi cấu hình, mỗi lần **Thêm / Sửa / Xoá** trong bảng Quản lý sẽ ghi thẳng lên Firebase. Khách truy cập thấy dữ liệu mới ngay, không cần commit `data.js` hay đợi Pages build.
