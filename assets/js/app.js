@@ -1458,8 +1458,38 @@
     }
   }
 
+  // Mở thẻ chia sẻ (ảnh 1080×1080 vẽ trên máy) nếu trang có tải module share-card.js.
+  function shareCardPayload(kind, key, item, url) {
+    const rating = (kind === "anime" ? animeRatings : ratings)[key];
+    const community = rating && rating.count ? fmt(rating.avg) : null;
+    const own = item && item.score != null ? fmt(item.score) : null;
+    const genre = genresOf(item || {})[0] || (kind === "anime" ? "Anime" : "Phonk");
+    return {
+      kind,
+      title: item ? item.title : "Soricia",
+      subtitle: kind === "anime"
+        ? [item && (item.alt || item.note), genre].filter(Boolean).join(" · ")
+        : [item && item.artist, genre].filter(Boolean).join(" · "),
+      badge: genre,
+      score: community || own || "",
+      scoreLabel: community ? "điểm cộng đồng" : own ? "điểm gốc" : "",
+      cover: item ? displayImage(item) : null,
+      text: item
+        ? kind === "anime"
+          ? "“" + item.title + "” — " + (community || own || "—") + " điểm trên Soricia"
+          : "“" + item.title + "”" + (item.artist ? " — " + item.artist : "") + " trên Soricia"
+        : "Soricia — nhạc và anime do cộng đồng chấm điểm",
+      url
+    };
+  }
+
   async function copyShareLink(kind, key) {
     const url = window.location.origin + window.location.pathname + "#item=" + kind + ":" + encodeURIComponent(key);
+    const item = findLinkedItem(kind, key);
+    if (window.SORICIA_SHARE && item) {
+      window.SORICIA_SHARE.open(shareCardPayload(kind, key, item, url));
+      return;
+    }
     // Trên điện thoại ưu tiên hộp chia sẻ có sẵn của máy (Zalo, Messenger…), không thì copy link.
     if (navigator.share) {
       const item = findLinkedItem(kind, key);
@@ -3587,6 +3617,10 @@
       const url = window.location.origin + window.location.pathname
         + "?daily=" + encodeURIComponent(dailySeed())
         + "#item=song:" + encodeURIComponent(voteKey(dailySong, "song"));
+      if (window.SORICIA_SHARE) {
+        window.SORICIA_SHARE.open(shareCardPayload("song", voteKey(dailySong, "song"), dailySong, url));
+        return;
+      }
       try {
         if (navigator.clipboard && navigator.clipboard.writeText) await navigator.clipboard.writeText(url);
         else {
