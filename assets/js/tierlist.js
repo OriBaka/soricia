@@ -16,8 +16,29 @@
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
   })[ch]);
   const fold = (value) => String(value ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
-  const songKey = (item) => fold(item.title).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "item";
-  const voteKey = (item, kind) => (kind === "anime" ? "anime-" : "") + songKey(item);
+  const baseKeyOf = (item) => fold(item.title).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "item";
+  // Hai mục trùng tên sẽ trùng khoá vote; tách bằng hậu tố tên nghệ sĩ (mục đầu giữ khoá gốc để không mất phiếu cũ).
+  function uniqueKeys(list) {
+    const used = new Set();
+    const map = new Map();
+    (list || []).forEach((item) => {
+      let key = baseKeyOf(item);
+      if (used.has(key)) {
+        const tail = fold(item.artist || "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 28);
+        let next = key + "--" + (tail || "khac");
+        let n = 2;
+        while (used.has(next)) next = key + "--" + (tail || "khac") + "-" + n++;
+        key = next;
+      }
+      used.add(key);
+      map.set(item, key);
+    });
+    return map;
+  }
+  const SONG_KEYS = uniqueKeys(DATA.songs || []);
+  const ANIME_KEYS = uniqueKeys(DATA.anime || []);
+  const songKey = (item, kind) => (kind === "anime" ? ANIME_KEYS.get(item) : SONG_KEYS.get(item)) || baseKeyOf(item);
+  const voteKey = (item, kind) => (kind === "anime" ? "anime-" : "") + songKey(item, kind);
 
   // ---------- Danh mục có thể xếp ----------
   const catalog = [];
