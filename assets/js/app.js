@@ -41,6 +41,9 @@
   let viewerAuth = loadViewerAuth();
   let commentsByItem = {};
   let activeComment = null;
+  let commentLikes = {};
+  let commentSort = "new";
+  let replyTo = null;
   let OWNER_MODE = initOwnerMode();
   let managerVisible = OWNER_MODE || (new URLSearchParams(window.location.search).get("admin") !== null && new URLSearchParams(window.location.search).get("admin") !== "0");
   let ratings = {};
@@ -851,9 +854,15 @@
   async function loadComments() {
     if (!VOTES_ENABLED) return;
     try {
-      const res = await fetch(firebaseUrl(COMMENTS_PATH));
+      const [res, likeRes] = await Promise.all([
+        fetch(firebaseUrl(COMMENTS_PATH)),
+        fetch(firebaseUrl("commentLikes")).catch(() => null)
+      ]);
       if (!res.ok) return;
       const data = await res.json() || {};
+      if (likeRes && likeRes.ok) {
+        try { commentLikes = (await likeRes.json()) || {}; } catch (e) { /* Rules chưa Publish thì bỏ qua tim */ }
+      }
       const next = {};
       Object.keys(data).forEach((key) => {
         const node = data[key];
@@ -879,6 +888,7 @@
   function openCommentModal(kind, key, title) {
     if (!VOTES_ENABLED) return;
     activeComment = { kind, key, title };
+    replyTo = null;
     const heading = $("#comment-title");
     const sub = $("#comment-sub");
     if (heading) heading.textContent = "Bình luận · " + (title || "");
@@ -895,61 +905,165 @@
     activeComment = null;
   }
 
+  function likesOf(key, id) {
+    return (commentLikes[key] && commentLikes[key][id]) || {};
+  }
+
+  function likeCountOf(key, id) {
+    return Object.keys(likesOf(key, id)).length;
+  }
+
   function renderComments() {
     if (!activeComment) return;
     const list = $("#comment-list");
     const form = $("#comment-form");
     const login = $("#comment-login");
+    const tools = $("#comment-tools");
     if (!list || !form || !login) return;
-    const entries = commentsByItem[activeComment.key] || [];
-    list.innerHTML = entries.length
-      ? entries.map((comment) => {
-        const email = String(comment.email || "Người xem");
-        const shownName = String(comment.name || "").trim() || email.split("@")[0];
-        const when = new Date(comment.at);
-        const time = Number.isFinite(when.getTime()) ? when.toLocaleString("vi-VN") : "";
-        const own = viewerSignedIn() && comment.uid === viewerAuth.localId;
-        return `<div class="comment-item">
-          <div class="comment-meta"><span><a class="comment-author${isOwnerEmail(email) ? " is-owner" : ""}" href="profile.html?u=${esc(comment.uid || "")}" title="Xem trang cá nhân">${esc(shownName)}</a>${isOwnerEmail(email) ? ` <span class="comment-owner-tag">Chủ web</span>` : ""} <span class="lv-chip">Lv.${levelOf(comment.uid).level}</span> · ${esc(time)}</span>
-            ${own ? `<button type="button" data-delete-comment="${esc(comment.id)}">Xoá</button>` : ""}
-          </div>
-          <p>${esc(comment.text)}</p>
-        </div>`;
-      }).join("")
-      : '<p class="comment-sub">Chưa có bình luận nào. Hãy là người đầu tiên!</p>';
+    const key = activeComment.key;
+    const entries = commentsByItem[key] || [];
+    const topLevel = entries.filter((comment) => !comment.parent);
+    const repliesOf = (id) => entries
+      .filter((comment) => comment.parent === id)
+      .sort((a, b) => String(a.at || "").localeCompare(String(b.at || "")));
+    const ordered = commentSort === "top"
+      ? [...topLevel].sort((a, b) => likeCountOf(key, b.id) - likeCountOf(key, a.id)
+        || String(b.at || "").localeCompare(String(a.at || "")))
+      : [...topLevel].sort((a, b) => String(b.at || "").localeCompare(String(a.at || "")));
+
     const signed = viewerSignedIn();
+    const uid = signed ? viewerAuth.localId : "";
+
+    const actions = (comment, isReply) => {
+      const likes = likesOf(key, comment.id);
+      const mine = !!(uid && likes[uid]);
+      const count = Object.keys(likes).length;
+      const own = !!uid && comment.uid === uid;
+      return `<div class="comment-actions">
+        <button type="button" class="comment-like${mine ? " is-liked" : ""}" data-like-comment="${esc(comment.id)}" aria-pressed="${mine}" aria-label="Thả tim bình luận${mine ? " (bỏ tim)" : ""}">❤️ <span>${count || ""}</span></button>
+        ${isReply ? "" : `<button type="button" class="comment-reply-btn" data-reply-comment="${esc(comment.id)}">↩ Trả lời</button>`}
+        ${own ? `<button type="button" class="comment-del" data-delete-comment="${esc(comment.id)}">Xoá</button>` : ""}
+      </div>`;
+    };
+
+    const replyForm = (comment, name) => {
+      if (replyTo !== comment.id) return "";
+      return `<form class="reply-form" data-reply-form="${esc(comment.id)}">
+        <textarea id="reply-text-${esc(comment.id)}" rows="2" maxlength="500" placeholder="Trả lời ${esc(name)}…"></textarea>
+        <div class="reply-actions">
+          <button class="btn btn-primary" type="submit">Gửi trả lời</button>
+          <button class="btn btn-ghost" type="button" data-cancel-reply="1">Huỷ</button>
+        </div>
+      </form>`;
+    };
+
+    const authorLine = (comment) => {
+      const email = String(comment.email || "Người xem");
+      const shownName = String(comment.name || "").trim() || email.split("@")[0];
+      const when = new Date(comment.at);
+      const time = Number.isFinite(when.getTime()) ? when.toLocaleString("vi-VN") : "";
+      return { shownName, time, email };
+    };
+
+    const html = ordered.map((comment) => {
+      const { shownName, time, email } = authorLine(comment);
+      const replies = repliesOf(comment.id);
+      const replyHtml = replies.map((reply) => {
+        const info = authorLine(reply);
+        return `<div class="comment-item is-reply">
+          <div class="comment-meta"><span><span class="reply-arrow" aria-hidden="true">↳</span> <a class="comment-author${isOwnerEmail(info.email) ? " is-owner" : ""}" href="profile.html?u=${esc(reply.uid || "")}" title="Xem trang cá nhân">${esc(info.shownName)}</a>${isOwnerEmail(info.email) ? ` <span class="comment-owner-tag">Chủ web</span>` : ""} <span class="lv-chip">Lv.${levelOf(reply.uid).level}</span> · ${esc(info.time)}</span></div>
+          <p>${esc(reply.text)}</p>
+          ${actions(reply, true)}
+        </div>`;
+      }).join("");
+      return `<div class="comment-item">
+        <div class="comment-meta"><span><a class="comment-author${isOwnerEmail(email) ? " is-owner" : ""}" href="profile.html?u=${esc(comment.uid || "")}" title="Xem trang cá nhân">${esc(shownName)}</a>${isOwnerEmail(email) ? ` <span class="comment-owner-tag">Chủ web</span>` : ""} <span class="lv-chip">Lv.${levelOf(comment.uid).level}</span> · ${esc(time)}</span></div>
+        <p>${esc(comment.text)}</p>
+        ${actions(comment, false)}
+        ${replyForm(comment, shownName)}
+        ${replyHtml ? `<div class="comment-replies">${replyHtml}</div>` : ""}
+      </div>`;
+    }).join("");
+
+    list.innerHTML = html || '<p class="comment-sub">Chưa có bình luận nào. Hãy là người đầu tiên!</p>';
+    const replyCount = entries.length - topLevel.length;
+    if (tools) {
+      tools.hidden = !entries.length;
+      const total = $("#comment-total");
+      if (total) total.textContent = topLevel.length + " bình luận" + (replyCount ? " · " + replyCount + " trả lời" : "");
+      tools.querySelectorAll("[data-comment-sort]").forEach((chip) => {
+        chip.setAttribute("aria-pressed", String(chip.dataset.commentSort === commentSort));
+      });
+    }
     form.hidden = !signed;
     login.hidden = signed;
   }
 
-  async function postComment() {
+  async function toggleCommentLike(id) {
+    if (!activeComment) return;
+    if (!viewerSignedIn()) { toast("Đăng nhập để thả tim bình luận nhé."); return; }
+    const key = activeComment.key;
+    const uid = viewerAuth.localId;
+    const bucket = (commentLikes[key] = commentLikes[key] || {});
+    const set = (bucket[id] = bucket[id] || {});
+    const wasLiked = !!set[uid];
+    if (wasLiked) delete set[uid]; else set[uid] = true;
+    renderComments();
+    try {
+      const token = await ensureViewerToken();
+      const url = firebaseUrl("commentLikes/" + encodeURIComponent(key) + "/" + encodeURIComponent(id) + "/" + encodeURIComponent(uid), token);
+      const res = await fetch(url, wasLiked
+        ? { method: "DELETE" }
+        : { method: "PUT", headers: { "Content-Type": "application/json" }, body: "true" });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+    } catch (e) {
+      if (wasLiked) set[uid] = true; else delete set[uid];
+      renderComments();
+      toast("Chưa lưu được tim: " + e.message + ". Thử lại nhé.");
+    }
+  }
+
+  function setCommentSort(value) {
+    if (value !== "new" && value !== "top") return;
+    commentSort = value;
+    renderComments();
+  }
+
+  async function postComment(parentId) {
     if (!activeComment || !viewerSignedIn()) return;
+    const isReply = !!parentId;
     commentStatus("");
-    const input = $("#comment-text");
+    const input = isReply ? document.getElementById("reply-text-" + parentId) : $("#comment-text");
+    if (!input) return;
     const text = String(input.value || "").trim();
     if (!text) { commentStatus("Nhập nội dung bình luận nhé."); return; }
     if (text.length > 500) { commentStatus("Bình luận tối đa 500 ký tự."); return; }
-    const button = $("#comment-submit");
+    const button = isReply
+      ? document.querySelector('[data-reply-form="' + parentId + '"] button[type="submit"]')
+      : $("#comment-submit");
     if (button) button.disabled = true;
     try {
       const token = await ensureViewerToken();
       const id = "c-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8);
       const url = firebaseUrl(COMMENTS_PATH + "/" + encodeURIComponent(activeComment.key) + "/" + encodeURIComponent(id), token);
+      const payload = {
+        uid: viewerAuth.localId,
+        email: viewerAuth.email || "",
+        name: viewerAuth.displayName || "",
+        text,
+        at: new Date().toISOString()
+      };
+      if (isReply) payload.parent = parentId;
       const res = await fetch(url, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          uid: viewerAuth.localId,
-          email: viewerAuth.email || "",
-          name: viewerAuth.displayName || "",
-          text,
-          at: new Date().toISOString()
-        })
+        body: JSON.stringify(payload)
       });
       if (!res.ok) throw new Error("HTTP " + res.status);
       input.value = "";
+      if (isReply) replyTo = null;
       await loadComments();
-      toast("Đã gửi bình luận.");
+      toast(isReply ? "Đã gửi trả lời." : "Đã gửi bình luận.");
     } catch (e) {
       commentStatus("Không gửi được bình luận: " + e.message);
     } finally {
@@ -965,6 +1079,7 @@
       const url = firebaseUrl(COMMENTS_PATH + "/" + encodeURIComponent(activeComment.key) + "/" + encodeURIComponent(id), token);
       const res = await fetch(url, { method: "DELETE" });
       if (!res.ok) throw new Error("HTTP " + res.status);
+      if (replyTo === id) replyTo = null;
       await loadComments();
       toast("Đã xoá bình luận.");
     } catch (e) {
@@ -3478,6 +3593,15 @@
     const commentBackdrop = document.querySelector("[data-close-comment]");
     if (commentBackdrop) commentBackdrop.addEventListener("click", closeCommentModal);
     $("#comment-form").addEventListener("submit", (e) => { e.preventDefault(); postComment(); });
+    const commentList = $("#comment-list");
+    if (commentList) {
+      commentList.addEventListener("submit", (e) => {
+        const form = e.target.closest("[data-reply-form]");
+        if (!form) return;
+        e.preventDefault();
+        postComment(form.dataset.replyForm);
+      });
+    }
     $("#comment-account-btn").addEventListener("click", () => openAccountModal("Đăng nhập hoặc tạo tài khoản để bình luận. Phiếu vote trước đó của bạn sẽ được giữ lại."));
     if (AUTH_ENABLED) {
       $("#auth-signin").addEventListener("click", async () => {
@@ -3540,6 +3664,21 @@
       }
       const deleteCommentButton = e.target.closest("[data-delete-comment]");
       if (deleteCommentButton) { deleteComment(deleteCommentButton.dataset.deleteComment); return; }
+      const likeButton = e.target.closest("[data-like-comment]");
+      if (likeButton) { toggleCommentLike(likeButton.dataset.likeComment); return; }
+      const replyButton = e.target.closest("[data-reply-comment]");
+      if (replyButton) {
+        const id = replyButton.dataset.replyComment;
+        replyTo = replyTo === id ? null : id;
+        renderComments();
+        const box = document.getElementById("reply-text-" + id);
+        if (box && box.focus) box.focus();
+        return;
+      }
+      const cancelReply = e.target.closest("[data-cancel-reply]");
+      if (cancelReply) { replyTo = null; renderComments(); return; }
+      const sortChip = e.target.closest("[data-comment-sort]");
+      if (sortChip) { setCommentSort(sortChip.dataset.commentSort); return; }
       const statusToggle = e.target.closest("[data-status-toggle]");
       if (statusToggle) { toggleAnimeStatus(statusToggle.dataset.statusToggle); return; }
       const share = e.target.closest("[data-share]");
