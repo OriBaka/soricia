@@ -155,6 +155,19 @@ curl "https://soricia-default-rtdb.firebaseio.com/commentLikes.json?shallow=true
 
 Cách khác nếu không muốn cài gì: mở https://console.firebase.google.com/project/soricia/database/soricia-default-rtdb/rules, dán toàn bộ `firebase/rules.json` rồi bấm **Publish**.
 
+**Không có repo trên máy?** Dán nguyên khối này vào Terminal (macOS/Linux) — nó tự tải `rules.json` mới nhất từ GitHub rồi deploy:
+
+```bash
+npx --yes firebase-tools@latest login
+mkdir -p ~/soricia-rules && cd ~/soricia-rules
+curl -L -o rules.json https://raw.githubusercontent.com/OriBaka/soricia/main/firebase/rules.json
+printf '{"database":{"instance":"soricia-default-rtdb","rules":"rules.json"}}' > firebase.json
+npx --yes firebase-tools@latest deploy --only database --project soricia
+curl "https://soricia-default-rtdb.firebaseio.com/commentLikes.json?shallow=true"
+```
+
+Deploy thành công sẽ in `✔  database: rules syntax for database soricia-default-rtdb is valid` và `✔  Deploy complete!`.
+
 ## Hai chế độ xem bài hát
 
 Phần Âm nhạc có 2 tab:
