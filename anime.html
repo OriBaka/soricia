@@ -16,17 +16,17 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="https://oribaka.github.io/soricia/assets/share/og-soricia.jpg">
   <title>Soricia — Khám phá & chấm điểm anime</title>
-  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=80">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=81">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/style.css?v=80">
-  <script src="data/data.js?v=80"></script>
-  <script src="data/config.js?v=80"></script>
-  <script src="assets/js/share-card.js?v=80" defer></script>
-  <script src="assets/js/achievements.js?v=80" defer></script>
-  <script src="assets/js/app.js?v=80" defer></script>
-  <script src="assets/js/easter-egg.js?v=80" defer></script>
+  <link rel="stylesheet" href="assets/css/style.css?v=81">
+  <script src="data/data.js?v=81"></script>
+  <script src="data/config.js?v=81"></script>
+  <script src="assets/js/share-card.js?v=81" defer></script>
+  <script src="assets/js/achievements.js?v=81" defer></script>
+  <script src="assets/js/app.js?v=81" defer></script>
+  <script src="assets/js/easter-egg.js?v=81" defer></script>
 </head>
 <body data-page="anime">
   <a class="skip-link" href="#main">Chuyển đến nội dung</a>
@@ -313,6 +313,13 @@
     <div class="modal-box comment-box" role="dialog" aria-modal="true" aria-labelledby="comment-title">
       <div class="modal-head"><h2 id="comment-title">Bình luận</h2><button type="button" id="comment-close" aria-label="Đóng">×</button></div>
       <p class="comment-sub" id="comment-sub"></p>
+      <div class="comment-tools" id="comment-tools" hidden>
+        <span class="comment-total" id="comment-total"></span>
+        <div class="comment-sort" role="group" aria-label="Sắp xếp bình luận">
+          <button type="button" class="chip" data-comment-sort="new" aria-pressed="true">Mới nhất</button>
+          <button type="button" class="chip" data-comment-sort="top" aria-pressed="false">Nhiều tim</button>
+        </div>
+      </div>
       <div class="comment-list" id="comment-list"></div>
       <form id="comment-form" hidden>
         <textarea id="comment-text" rows="3" maxlength="500" placeholder="Viết bình luận của bạn…"></textarea>
