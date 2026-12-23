@@ -146,6 +146,11 @@ Phần Anime dùng **cùng cơ chế 2 tab** (`Bảng xếp hạng` / `Vote anim
 
 Ngoài chip thể loại, anime có thêm chip lọc **Tất cả / Đã xem / Đang xem**. Mục mới thêm trong vòng 7 ngày có nhãn **MỚI**. Mỗi bài/anime có nút **🔗 Chia sẻ** để copy link dạng `#item=anime:<tên>` — mở link sẽ cuộn tới đúng mục. Khi chế độ Firebase đang bật, web kiểm tra phiên bản dữ liệu mỗi 30 giây và tự lấy bản mới mà không cần tải lại trang (kể cả khi bạn đang mở tab cũ).
 
+## Tìm kiếm toàn trang và thanh điều hướng trên điện thoại
+
+- **Tìm kiếm**: nút 🔍 trên thanh tiêu đề (mọi trang) hoặc bấm phím **`/`** (hoặc **Ctrl/⌘ + K**) để mở ô tìm kiếm. Gõ **tên bài, nghệ sĩ, tên anime hoặc thể loại** — không cần dấu, không phân biệt hoa thường (`sinos de natal` vẫn ra *Sinos De Natal*). Kết quả chia nhóm 🎵 Bài hát / 🎬 Anime, mỗi dòng có điểm và bấm là nhảy tới đúng mục (`index.html?genre=…#item=song:…` hoặc `anime.html#item=anime:…`). Điều khiển bằng **↑ ↓** để chọn, **Enter** để mở, **Esc** hoặc bấm ra ngoài để đóng. Khi chưa gõ gì, ô tìm kiếm gợi ý sẵn vài mục điểm cao. Phím `/` **không** cướp chữ khi bạn đang gõ trong ô nhập liệu, và dữ liệu luôn là bản mới nhất đang hiển thị (kể cả khi dữ liệu vừa được cập nhật từ Firebase).
+- **Thanh điều hướng dưới đáy (điện thoại ≤760px)**: menu ngang trên tiêu đề được thay bằng thanh 5 mục cố định dưới đáy màn hình — **🎵 Nhạc · 🎬 Anime · 🏆 Tier · 🔍 Tìm · 👤 Của tôi** — có khoảng đệm an toàn cho iPhone và làm mờ nền. Mục đang mở được tô sáng; **Của tôi** tự trỏ tới `profile.html?u=<uid>` khi bạn đã đăng nhập. Không có cuộn ngang, không che nội dung (trang được chừa đệm dưới đáy), và giữ nguyên trên máy tính.
+
 ## Nghe nhạc ngay trên web
 
 Mỗi bài có nút **▶ Nghe**: bấm mở trình phát YouTube dạng cửa sổ nhỏ góc màn hình, nhạc chạy ngay mà **vẫn cuộn trang, gõ điểm và vote được**. Kéo bằng thanh tiêu đề (có ký hiệu ⠿) để đặt cửa sổ nhạc ở bất cứ đâu; vị trí được nhớ lại sau khi tải lại trang. Nút **⤢** phóng to full màn hình, **🗕** thu nhỏ lại về vị trí đã kéo, **✕** đóng; phím Esc thu nhỏ rồi đóng. Link được lưu trong trường `youtube` của từng bài trong `data/data.js` (77/77 bài). Chủ web có thể dán link mới vào ô **Link YouTube** trong form Sửa/Thêm rồi lưu; chấp nhận cả `https://youtu.be/...`, `youtube.com/watch?v=...` hoặc ID 11 ký tự.

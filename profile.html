@@ -15,16 +15,17 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="https://oribaka.github.io/soricia/assets/share/og-soricia.jpg">
   <title>Soricia — Trang cá nhân</title>
-  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=81">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=82">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/style.css?v=81">
-  <script src="data/data.js?v=81"></script>
-  <script src="data/config.js?v=81"></script>
-  <script src="assets/js/achievements.js?v=81" defer></script>
-  <script src="assets/js/profile.js?v=81" defer></script>
-  <script src="assets/js/easter-egg.js?v=81" defer></script>
+  <link rel="stylesheet" href="assets/css/style.css?v=82">
+  <script src="data/data.js?v=82"></script>
+  <script src="data/config.js?v=82"></script>
+  <script src="assets/js/achievements.js?v=82" defer></script>
+  <script src="assets/js/profile.js?v=82" defer></script>
+  <script src="assets/js/easter-egg.js?v=82" defer></script>
+  <script src="assets/js/global-search.js?v=82" defer></script>
 </head>
 <body data-page="profile">
   <a class="skip-link" href="#main">Chuyển đến nội dung</a>
@@ -41,6 +42,7 @@
         <a href="anime.html">Anime</a>
         <a href="tierlist.html">Tier List</a>
       </nav>
+      <button class="search-btn" id="search-open" type="button" aria-label="Tìm kiếm toàn trang (phím /)" title="Tìm kiếm (phím /)">🔍</button>
     </div>
   </header>
 
@@ -57,6 +59,14 @@
     </div>
     <div class="container footer-bottom"><span>© 2026 Soricia</span></div>
   </footer>
+
+  <nav class="mobile-nav" aria-label="Điều hướng nhanh cho điện thoại">
+    <a href="index.html" data-nav="music"><span aria-hidden="true">🎵</span>Nhạc</a>
+    <a href="anime.html" data-nav="anime"><span aria-hidden="true">🎬</span>Anime</a>
+    <a href="tierlist.html" data-nav="tier"><span aria-hidden="true">🏆</span>Tier</a>
+    <button type="button" data-global-search><span aria-hidden="true">🔍</span>Tìm</button>
+    <a href="profile.html" data-nav="me"><span aria-hidden="true">👤</span>Của tôi</a>
+  </nav>
 <!-- 🥚 Bí mật nhỏ: chạm 3 lần vào logo, giữ logo ~1 giây, gõ "soricia", hoặc ↑ ↑ ↓ ↓ ← → ← → B A. -->
 </body>
 </html>
