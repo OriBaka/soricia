@@ -1,6 +1,6 @@
 /** Dữ liệu xuất từ trang web Soricia. Thay nội dung data/data.js bằng file này. */
 window.SITE_DATA = {
-  "version": "2026-12-23T05:50:30.296Z",
+  "version": "2026-12-23T06:13:36.511Z",
   "profile": {
     "name": "Soricia",
     "tagline": "Những bản nhạc và thế giới tôi ở lại."
@@ -14,7 +14,8 @@ window.SITE_DATA = {
       "score": 10,
       "title": "Amor Na Praia",
       "year": 2025,
-      "youtube": "gIYb014up6g"
+      "youtube": "gIYb014up6g",
+      "key": "amor-na-praia"
     },
     {
       "artist": "SXILWIX",
@@ -24,7 +25,8 @@ window.SITE_DATA = {
       "score": 9.5,
       "title": "VOCE NA MIRA JUMPSTYLE",
       "year": 2025,
-      "youtube": "9_9JJX1tCKw"
+      "youtube": "9_9JJX1tCKw",
+      "key": "voce-na-mira-jumpstyle"
     },
     {
       "artist": "mgd",
@@ -34,7 +36,8 @@ window.SITE_DATA = {
       "score": 7.5,
       "title": "Sinos De Natal",
       "year": 2025,
-      "youtube": "HHrm77putKQ"
+      "youtube": "HHrm77putKQ",
+      "key": "sinos-de-natal"
     },
     {
       "artist": "Ogryzek",
@@ -44,7 +47,8 @@ window.SITE_DATA = {
       "score": 10,
       "title": "AURA",
       "year": 2024,
-      "youtube": "NFJSiVF1REk"
+      "youtube": "NFJSiVF1REk",
+      "key": "aura"
     },
     {
       "artist": "UdieNnx",
@@ -54,7 +58,8 @@ window.SITE_DATA = {
       "score": 9.5,
       "title": "STRUCT",
       "year": 2026,
-      "youtube": "iwbCwGkFGBE"
+      "youtube": "iwbCwGkFGBE",
+      "key": "struct"
     },
     {
       "artist": "DJ FKU, DJ MOIGUS, DJ PETYA",
@@ -64,7 +69,8 @@ window.SITE_DATA = {
       "score": 8,
       "title": "MONTAGEM SEM PARA",
       "year": 2025,
-      "youtube": "7ukgNIj95sY"
+      "youtube": "7ukgNIj95sY",
+      "key": "montagem-sem-para"
     },
     {
       "artist": "Eternxlkz",
@@ -74,7 +80,8 @@ window.SITE_DATA = {
       "score": 9.5,
       "title": "SENTE MAIS",
       "year": 2025,
-      "youtube": "APKtaxEOJaU"
+      "youtube": "APKtaxEOJaU",
+      "key": "sente-mais"
     },
     {
       "artist": "bxkq",
@@ -84,7 +91,8 @@ window.SITE_DATA = {
       "score": 9.5,
       "title": "LUZ ROJA",
       "year": 2025,
-      "youtube": "S88Lq0LVDVc"
+      "youtube": "S88Lq0LVDVc",
+      "key": "luz-roja"
     },
     {
       "artist": "Avenxir",
@@ -94,7 +102,8 @@ window.SITE_DATA = {
       "score": 7,
       "title": "MONTAGEM GUERREIRO",
       "year": 2026,
-      "youtube": "vJA3bHNjX0M"
+      "youtube": "vJA3bHNjX0M",
+      "key": "montagem-guerreiro"
     },
     {
       "artist": "Nakama",
@@ -104,7 +113,8 @@ window.SITE_DATA = {
       "score": 7,
       "title": "DIA DELÍCIA",
       "year": 2025,
-      "youtube": "XJWQLq1oPAc"
+      "youtube": "XJWQLq1oPAc",
+      "key": "dia-delicia"
     },
     {
       "artist": "Nakama",
@@ -114,7 +124,8 @@ window.SITE_DATA = {
       "score": 7,
       "title": "MENTE MÁ",
       "year": 2025,
-      "youtube": "6XagZrLsuog"
+      "youtube": "6XagZrLsuog",
+      "key": "mente-ma"
     },
     {
       "artist": "Zericxxn",
@@ -124,7 +135,8 @@ window.SITE_DATA = {
       "score": 8.5,
       "title": "RAYA",
       "year": 2026,
-      "youtube": "499PCfcl9OI"
+      "youtube": "499PCfcl9OI",
+      "key": "raya"
     },
     {
       "artist": "tienanh109, HDN, MC K3",
@@ -134,7 +146,8 @@ window.SITE_DATA = {
       "score": 9,
       "title": "X-COOL!",
       "year": 2025,
-      "youtube": "34OOdVKiAuQ"
+      "youtube": "34OOdVKiAuQ",
+      "key": "x-cool"
     },
     {
       "artist": "Rubikdice, Chilx, WAA",
@@ -144,7 +157,8 @@ window.SITE_DATA = {
       "score": 9,
       "title": "MONTAGEM PEGADORA",
       "year": 2026,
-      "youtube": "UMtaJdtJTrE"
+      "youtube": "UMtaJdtJTrE",
+      "key": "montagem-pegadora"
     },
     {
       "artist": "h6itam, n7san7os, Mc Menor Do Alvorada",
@@ -154,7 +168,8 @@ window.SITE_DATA = {
       "score": 8.5,
       "title": "MONTAGEM ALQUIMIA",
       "year": 2026,
-      "youtube": "CQZ-XIgyEUg"
+      "youtube": "CQZ-XIgyEUg",
+      "key": "montagem-alquimia"
     },
     {
       "artist": "Nueki",
@@ -164,7 +179,8 @@ window.SITE_DATA = {
       "score": 8,
       "title": "MONTAGEM ROYAL",
       "year": 2026,
-      "youtube": "7RL_sojNyAI"
+      "youtube": "7RL_sojNyAI",
+      "key": "montagem-royal"
     },
     {
       "artist": "菜小花",
@@ -174,7 +190,8 @@ window.SITE_DATA = {
       "score": 8.5,
       "title": "Montagem 486",
       "year": 2025,
-      "youtube": "TMEnW23jsBY"
+      "youtube": "TMEnW23jsBY",
+      "key": "montagem-486"
     },
     {
       "artist": "陆羽, Luxx",
@@ -184,7 +201,8 @@ window.SITE_DATA = {
       "score": 8.5,
       "title": "MONTAGEM NADA",
       "year": 2026,
-      "youtube": "16uftSWwWpU"
+      "youtube": "16uftSWwWpU",
+      "key": "montagem-nada"
     },
     {
       "artist": "KPHK",
@@ -194,7 +212,8 @@ window.SITE_DATA = {
       "score": 9,
       "title": "FEVER FUNK",
       "year": 2026,
-      "youtube": "QYQHATLGJsU"
+      "youtube": "QYQHATLGJsU",
+      "key": "fever-funk"
     },
     {
       "artist": "nightfxrce",
@@ -204,7 +223,8 @@ window.SITE_DATA = {
       "score": 8,
       "title": "SEM CONTROLE",
       "year": 2026,
-      "youtube": "Am8Yi6tjnVE"
+      "youtube": "Am8Yi6tjnVE",
+      "key": "sem-controle"
     },
     {
       "artist": "HARDX, NX!ZE, HRXSTAL",
@@ -214,7 +234,8 @@ window.SITE_DATA = {
       "score": 10,
       "title": "ELECTROSOULS",
       "year": 2026,
-      "youtube": "QN2fX1Ayr-o"
+      "youtube": "QN2fX1Ayr-o",
+      "key": "electrosouls"
     },
     {
       "artist": "DJ V12, SXID",
@@ -224,7 +245,8 @@ window.SITE_DATA = {
       "score": 7.5,
       "title": "FUNK ABNORMAL",
       "year": 2026,
-      "youtube": "ylsDhMdYmQQ"
+      "youtube": "ylsDhMdYmQQ",
+      "key": "funk-abnormal"
     },
     {
       "artist": "DJ Asul",
@@ -234,7 +256,8 @@ window.SITE_DATA = {
       "score": 7,
       "title": "MATADORA",
       "year": 2025,
-      "youtube": "GPzkhFcnDrc"
+      "youtube": "GPzkhFcnDrc",
+      "key": "matadora"
     },
     {
       "artist": "Dj Samir, Zericxxn, Nulteex",
@@ -244,7 +267,8 @@ window.SITE_DATA = {
       "score": 7.5,
       "title": "FUNK MANDALA",
       "year": 2026,
-      "youtube": "YzXtvfE70nk"
+      "youtube": "YzXtvfE70nk",
+      "key": "funk-mandala"
     },
     {
       "artist": "QMIIR, SALIMA CHICA",
@@ -254,7 +278,8 @@ window.SITE_DATA = {
       "score": 6.5,
       "title": "TIKI TIKI",
       "year": 2025,
-      "youtube": "5YmRKZ3haIA"
+      "youtube": "5YmRKZ3haIA",
+      "key": "tiki-tiki"
     },
     {
       "artist": "ZXKAI, slxughter",
@@ -264,7 +289,8 @@ window.SITE_DATA = {
       "score": 9.5,
       "title": "NO BATIDÃO",
       "year": 2025,
-      "youtube": "GXioir-fujY"
+      "youtube": "GXioir-fujY",
+      "key": "no-batidao"
     },
     {
       "artist": "KHAOS, Jmilton, Mc Jajá",
@@ -274,7 +300,8 @@ window.SITE_DATA = {
       "score": 8.5,
       "title": "MONTAGEM SUPERSONIC",
       "year": 2025,
-      "youtube": "8WiWXxWLOcg"
+      "youtube": "8WiWXxWLOcg",
+      "key": "montagem-supersonic"
     },
     {
       "artist": "GXMZ, Repsaj",
@@ -284,7 +311,8 @@ window.SITE_DATA = {
       "score": 6.5,
       "title": "CLIMA LINDO",
       "year": 2025,
-      "youtube": "P12jBX75B48"
+      "youtube": "P12jBX75B48",
+      "key": "clima-lindo"
     },
     {
       "artist": "qaraqshy, Dj B7 o Piranhão",
@@ -294,7 +322,8 @@ window.SITE_DATA = {
       "score": 8.5,
       "title": "MONTAGEM SANTA FE 2",
       "year": 2025,
-      "youtube": "Dj_J7hnbEsA"
+      "youtube": "Dj_J7hnbEsA",
+      "key": "montagem-santa-fe-2"
     },
     {
       "artist": "Jmilton, MC Xangai",
@@ -304,7 +333,8 @@ window.SITE_DATA = {
       "score": 6.5,
       "title": "Vem Vem",
       "year": 2025,
-      "youtube": "C-DFvsZW9A0"
+      "youtube": "C-DFvsZW9A0",
+      "key": "vem-vem"
     },
     {
       "artist": "ATLXS",
@@ -314,7 +344,8 @@ window.SITE_DATA = {
       "score": 7.5,
       "title": "PASSO BEM SOLTO",
       "year": 2024,
-      "youtube": "PXlDisjsYWI"
+      "youtube": "PXlDisjsYWI",
+      "key": "passo-bem-solto"
     },
     {
       "artist": "WUYS, KIT",
@@ -324,7 +355,8 @@ window.SITE_DATA = {
       "score": 7.5,
       "title": "MONTAGEM ZORA",
       "year": 2026,
-      "youtube": "CN6qAcGdTuE"
+      "youtube": "CN6qAcGdTuE",
+      "key": "montagem-zora"
     },
     {
       "artist": "Ogryzek",
@@ -334,7 +366,8 @@ window.SITE_DATA = {
       "score": 9,
       "title": "GLORY",
       "year": 2024,
-      "youtube": "ocJObIgyE1w"
+      "youtube": "ocJObIgyE1w",
+      "key": "glory"
     },
     {
       "artist": "Dyan Dxddy",
@@ -344,7 +377,8 @@ window.SITE_DATA = {
       "score": 6.5,
       "title": "CUTE DEPRESSED",
       "year": 2024,
-      "youtube": "abwf-BdPFsQ"
+      "youtube": "abwf-BdPFsQ",
+      "key": "cute-depressed"
     },
     {
       "artist": "cape, JXNDRO, Sayfalse",
@@ -354,7 +388,8 @@ window.SITE_DATA = {
       "score": 8.5,
       "title": "MONTAGEM RUGADA",
       "year": 2025,
-      "youtube": "Hd5nXTyaXZg"
+      "youtube": "Hd5nXTyaXZg",
+      "key": "montagem-rugada"
     },
     {
       "artist": "ICEDMANE, DYSMANE",
@@ -364,7 +399,8 @@ window.SITE_DATA = {
       "score": 9.5,
       "title": "FUNK CRIMINAL",
       "year": 2025,
-      "youtube": "Us7qxXD9Su0"
+      "youtube": "Us7qxXD9Su0",
+      "key": "funk-criminal"
     },
     {
       "artist": "Kordhell",
@@ -374,7 +410,8 @@ window.SITE_DATA = {
       "score": 10,
       "title": "Murder In My Mind",
       "year": 2022,
-      "youtube": "HE7ViC-n25g"
+      "youtube": "HE7ViC-n25g",
+      "key": "murder-in-my-mind"
     },
     {
       "artist": "Memphis Cult, Groove Dealers, SPLYXER",
@@ -384,7 +421,8 @@ window.SITE_DATA = {
       "score": 6.5,
       "title": "9mm",
       "year": 2023,
-      "youtube": "urtqgkJI7pY"
+      "youtube": "urtqgkJI7pY",
+      "key": "9mm"
     },
     {
       "artist": "MVTERIOUS, Hxmr, yngastrobeatz.",
@@ -394,7 +432,8 @@ window.SITE_DATA = {
       "score": 9,
       "title": "SLAVA FUNK!",
       "year": 2024,
-      "youtube": "G8-JiBKRFAk"
+      "youtube": "G8-JiBKRFAk",
+      "key": "slava-funk"
     },
     {
       "artist": "DYGO, Mxng0",
@@ -404,7 +443,8 @@ window.SITE_DATA = {
       "score": 8.5,
       "title": "FUNK INFERNAL",
       "year": 2024,
-      "youtube": "A8DLRWL9_Y8"
+      "youtube": "A8DLRWL9_Y8",
+      "key": "funk-infernal"
     },
     {
       "artist": "TWXNY, Sxilwix, INNXCENCE",
@@ -414,7 +454,8 @@ window.SITE_DATA = {
       "score": 9.5,
       "title": "HEAVENLY JUMPSTYLE",
       "year": 2025,
-      "youtube": "EDw86_4uLyA"
+      "youtube": "EDw86_4uLyA",
+      "key": "heavenly-jumpstyle"
     },
     {
       "artist": "sma$her, MC DA$ILVA",
@@ -424,7 +465,8 @@ window.SITE_DATA = {
       "score": 7,
       "title": "BAILA LENTO",
       "year": 2026,
-      "youtube": "iisZPCGZeuQ"
+      "youtube": "iisZPCGZeuQ",
+      "key": "baila-lento"
     },
     {
       "artist": "LANCELOT, FYU",
@@ -434,7 +476,8 @@ window.SITE_DATA = {
       "score": 9,
       "title": "LUAR",
       "year": 2025,
-      "youtube": "RQY_tm4RAQ0"
+      "youtube": "RQY_tm4RAQ0",
+      "key": "luar"
     },
     {
       "artist": "CHASHKAKEFIRA, DJ PXRPLE",
@@ -444,7 +487,8 @@ window.SITE_DATA = {
       "score": 8.5,
       "title": "KOKIYO",
       "year": 2024,
-      "youtube": "KW_rifh71tA"
+      "youtube": "KW_rifh71tA",
+      "key": "kokiyo"
     },
     {
       "artist": "LONOWN",
@@ -454,7 +498,8 @@ window.SITE_DATA = {
       "score": 10,
       "title": "AVANGARD",
       "year": 2024,
-      "youtube": "AvQshKsQ0Q8"
+      "youtube": "AvQshKsQ0Q8",
+      "key": "avangard"
     },
     {
       "artist": "INTERWORLD",
@@ -464,7 +509,8 @@ window.SITE_DATA = {
       "score": 9,
       "title": "RAPTURE",
       "year": 2022,
-      "youtube": "i5zR6toPVQ8"
+      "youtube": "i5zR6toPVQ8",
+      "key": "rapture"
     },
     {
       "artist": "Eternxlkz",
@@ -474,7 +520,8 @@ window.SITE_DATA = {
       "score": 8.5,
       "title": "SLAY!",
       "year": 2024,
-      "youtube": "qlzcHe_gusE"
+      "youtube": "qlzcHe_gusE",
+      "key": "slay"
     },
     {
       "artist": "glichery",
@@ -484,7 +531,8 @@ window.SITE_DATA = {
       "score": 9,
       "title": "Sea Of Problems",
       "year": 2023,
-      "youtube": "gtpCl_QWaLg"
+      "youtube": "gtpCl_QWaLg",
+      "key": "sea-of-problems"
     },
     {
       "artist": "INTERWORLD",
@@ -494,7 +542,8 @@ window.SITE_DATA = {
       "score": 9.5,
       "title": "METAMORPHOSIS",
       "year": 2021,
-      "youtube": "317RHaFF7Xk"
+      "youtube": "317RHaFF7Xk",
+      "key": "metamorphosis"
     },
     {
       "artist": "NUEKI, TOLCHONOV",
@@ -504,7 +553,8 @@ window.SITE_DATA = {
       "score": 7.5,
       "title": "SO TIRED",
       "year": 2023,
-      "youtube": "xrHsSiqGiQM"
+      "youtube": "xrHsSiqGiQM",
+      "key": "so-tired"
     },
     {
       "artist": "g3ox_em",
@@ -514,7 +564,8 @@ window.SITE_DATA = {
       "score": 7.5,
       "title": "GigaChad  (Phonk House Version)",
       "year": 2022,
-      "youtube": "OVh0bMNSFss"
+      "youtube": "OVh0bMNSFss",
+      "key": "gigachad-phonk-house-version"
     },
     {
       "artist": "Kordhell",
@@ -524,7 +575,8 @@ window.SITE_DATA = {
       "score": 7.5,
       "title": "Live Another Day",
       "year": 2021,
-      "youtube": "7pmUQJ5KAlU"
+      "youtube": "7pmUQJ5KAlU",
+      "key": "live-another-day"
     },
     {
       "artist": "PLAYAMANE, Nateki",
@@ -534,7 +586,8 @@ window.SITE_DATA = {
       "score": 7,
       "title": "MIDNIGHT",
       "year": 2022,
-      "youtube": "iBv6kB7WxYg"
+      "youtube": "iBv6kB7WxYg",
+      "key": "midnight"
     },
     {
       "artist": "Kordhell",
@@ -544,7 +597,8 @@ window.SITE_DATA = {
       "score": 10,
       "title": "MURDER PLOT",
       "year": 2022,
-      "youtube": "_c2NS5Om998"
+      "youtube": "_c2NS5Om998",
+      "key": "murder-plot"
     },
     {
       "artist": "Wilee",
@@ -554,7 +608,8 @@ window.SITE_DATA = {
       "score": 9,
       "title": "Night Drive",
       "year": 2022,
-      "youtube": "B9VH-JZ1744"
+      "youtube": "B9VH-JZ1744",
+      "key": "night-drive"
     },
     {
       "artist": "MC ORSEN",
@@ -564,7 +619,8 @@ window.SITE_DATA = {
       "score": 9.5,
       "title": "WARNING",
       "year": 2022,
-      "youtube": "3AfOimz2Ebg"
+      "youtube": "3AfOimz2Ebg",
+      "key": "warning"
     },
     {
       "artist": "KUTE, RAIZHELL",
@@ -574,7 +630,8 @@ window.SITE_DATA = {
       "score": 8,
       "title": "ANUBIS",
       "year": 2022,
-      "youtube": "nbC3r0W6GrI"
+      "youtube": "nbC3r0W6GrI",
+      "key": "anubis"
     },
     {
       "artist": "Xantesha",
@@ -584,7 +641,8 @@ window.SITE_DATA = {
       "score": 7,
       "title": "SUNRISE",
       "year": 2022,
-      "youtube": "MfguBo0jDD4"
+      "youtube": "MfguBo0jDD4",
+      "key": "sunrise"
     },
     {
       "artist": "Hensonn",
@@ -594,7 +652,8 @@ window.SITE_DATA = {
       "score": 8.5,
       "title": "Flare",
       "year": 2022,
-      "youtube": "G9CVOSRkxUs"
+      "youtube": "G9CVOSRkxUs",
+      "key": "flare"
     },
     {
       "artist": "-Prey",
@@ -604,7 +663,8 @@ window.SITE_DATA = {
       "score": 9,
       "title": "KEYGEN FUNK",
       "year": 2024,
-      "youtube": "luGsKIyGHbs"
+      "youtube": "luGsKIyGHbs",
+      "key": "keygen-funk"
     },
     {
       "artist": "NCTS",
@@ -614,7 +674,8 @@ window.SITE_DATA = {
       "score": 8,
       "title": "NEXT!",
       "year": 2024,
-      "youtube": "igs149KCTgA"
+      "youtube": "igs149KCTgA",
+      "key": "next"
     },
     {
       "artist": "vyrval",
@@ -624,7 +685,8 @@ window.SITE_DATA = {
       "score": 7.5,
       "title": "✻H+3+ЯД✻7luCJIo0T6...",
       "year": 2024,
-      "youtube": "3u-O9UOs6EI"
+      "youtube": "3u-O9UOs6EI",
+      "key": "h-3-7lucjio0t6"
     },
     {
       "artist": "ONIMXRU, STRAWANGLE",
@@ -634,7 +696,8 @@ window.SITE_DATA = {
       "score": 7,
       "title": "PSYCHO CRUISE",
       "year": 2022,
-      "youtube": "qx9SnL2FUz4"
+      "youtube": "qx9SnL2FUz4",
+      "key": "psycho-cruise"
     },
     {
       "artist": "Ugovhb, EF",
@@ -644,7 +707,8 @@ window.SITE_DATA = {
       "score": 8,
       "title": "WTF 2",
       "year": 2023,
-      "youtube": "fTmyKi3zUEc"
+      "youtube": "fTmyKi3zUEc",
+      "key": "wtf-2"
     },
     {
       "artist": "DVRSR",
@@ -654,7 +718,8 @@ window.SITE_DATA = {
       "score": 7.5,
       "title": "Dream Space",
       "year": 2021,
-      "youtube": "dSPiDFZmAnQ"
+      "youtube": "dSPiDFZmAnQ",
+      "key": "dream-space"
     },
     {
       "artist": "Kordhell",
@@ -664,7 +729,8 @@ window.SITE_DATA = {
       "score": 7.5,
       "title": "SCOPIN",
       "year": 2022,
-      "youtube": "VXaq77GiyEo"
+      "youtube": "VXaq77GiyEo",
+      "key": "scopin"
     },
     {
       "artist": "CYPARISS, Kingpin Skinny Pimp",
@@ -674,7 +740,8 @@ window.SITE_DATA = {
       "score": 8.5,
       "title": "EMPTY DREAMS",
       "year": 2021,
-      "youtube": "CtqK8R3WvKY"
+      "youtube": "CtqK8R3WvKY",
+      "key": "empty-dreams"
     },
     {
       "artist": "Kordhell",
@@ -684,7 +751,8 @@ window.SITE_DATA = {
       "score": 9,
       "title": "FATALITY",
       "year": 2022,
-      "youtube": "v4d5uzrxFgs"
+      "youtube": "v4d5uzrxFgs",
+      "key": "fatality"
     },
     {
       "artist": "SAY3AM",
@@ -694,7 +762,8 @@ window.SITE_DATA = {
       "score": 8.5,
       "title": "JUDAS",
       "year": 2023,
-      "youtube": "ZAfTMf6tB_E"
+      "youtube": "ZAfTMf6tB_E",
+      "key": "judas"
     },
     {
       "artist": "MAXPVNK",
@@ -704,7 +773,8 @@ window.SITE_DATA = {
       "score": 9.5,
       "title": "Wind Of Change",
       "year": 2023,
-      "youtube": "qs4PLqOzSh4"
+      "youtube": "qs4PLqOzSh4",
+      "key": "wind-of-change"
     },
     {
       "artist": "A.Oonthebeat, Jupyter",
@@ -714,7 +784,8 @@ window.SITE_DATA = {
       "score": 8,
       "title": "Faster (Sped Up)",
       "year": 2022,
-      "youtube": "AGnWkCsI1fE"
+      "youtube": "AGnWkCsI1fE",
+      "key": "faster-sped-up"
     },
     {
       "artist": "SHADXWBXRN",
@@ -724,7 +795,8 @@ window.SITE_DATA = {
       "score": 8,
       "title": "SHADOW DANCE",
       "year": 2023,
-      "youtube": "sqQyLL9GjBg"
+      "youtube": "sqQyLL9GjBg",
+      "key": "shadow-dance"
     },
     {
       "artist": "Pharmacist",
@@ -734,7 +806,8 @@ window.SITE_DATA = {
       "score": 9.5,
       "title": "OVERDO$E",
       "year": 2022,
-      "youtube": "QHwNFf1tzUk"
+      "youtube": "QHwNFf1tzUk",
+      "key": "overdo-e"
     },
     {
       "artist": "SXYGX",
@@ -744,7 +817,8 @@ window.SITE_DATA = {
       "score": 7.5,
       "title": "PERTO",
       "year": 2026,
-      "youtube": "e3d9qvGjg9E"
+      "youtube": "e3d9qvGjg9E",
+      "key": "perto"
     },
     {
       "artist": "SXYGX",
@@ -754,7 +828,8 @@ window.SITE_DATA = {
       "score": 8.5,
       "title": "PERDIDO",
       "year": 2025,
-      "youtube": "sUFmYRWMDGo"
+      "youtube": "sUFmYRWMDGo",
+      "key": "perdido"
     },
     {
       "artist": "SXYGX",
@@ -764,7 +839,8 @@ window.SITE_DATA = {
       "score": 8.5,
       "title": "VEM MEU ARMOR",
       "year": 2025,
-      "youtube": "KMFavE2LN44"
+      "youtube": "KMFavE2LN44",
+      "key": "vem-meu-armor"
     },
     {
       "artist": "HDN",
@@ -774,7 +850,8 @@ window.SITE_DATA = {
       "score": 8.5,
       "title": "LUZ",
       "year": 2026,
-      "youtube": "Jfyy3XcdxkM"
+      "youtube": "Jfyy3XcdxkM",
+      "key": "luz"
     },
     {
       "artist": "FORGOTTENAGE",
@@ -784,7 +861,8 @@ window.SITE_DATA = {
       "score": 6.5,
       "title": "HA-HA!",
       "year": 2024,
-      "youtube": "uQi2-XAIxjg"
+      "youtube": "uQi2-XAIxjg",
+      "key": "ha-ha"
     },
     {
       "artist": "Kordhell, ZWE1HVNDXR",
@@ -794,7 +872,8 @@ window.SITE_DATA = {
       "score": 7,
       "title": "Fuku",
       "year": 2024,
-      "youtube": "37SusVgFHqw"
+      "youtube": "37SusVgFHqw",
+      "key": "fuku"
     },
     {
       "artist": "Rezcaze, Hwungii, DJ VGK1",
@@ -804,7 +883,8 @@ window.SITE_DATA = {
       "score": 8,
       "title": "FUNK NA MIRA",
       "year": 2026,
-      "youtube": "3GKZr9z3G7o"
+      "youtube": "3GKZr9z3G7o",
+      "key": "funk-na-mira"
     },
     {
       "artist": "KIXIA, KREZUS, Mc Kaique SP",
@@ -814,7 +894,8 @@ window.SITE_DATA = {
       "score": 7.5,
       "title": "HOMAGE FUNK",
       "year": 2025,
-      "youtube": "Qz7emaqE8UQ"
+      "youtube": "Qz7emaqE8UQ",
+      "key": "homage-funk"
     },
     {
       "artist": "MGD, MXZHPHXNK, TWXNY, INNXCENCE",
@@ -824,7 +905,8 @@ window.SITE_DATA = {
       "score": 7,
       "title": "SINOS DE NATAL JUMPSTYLE",
       "year": 2026,
-      "youtube": "mHX55aWrBRU"
+      "youtube": "mHX55aWrBRU",
+      "key": "sinos-de-natal-jumpstyle"
     },
     {
       "artist": "GTR7",
@@ -834,7 +916,8 @@ window.SITE_DATA = {
       "score": 8.5,
       "title": "PRESSURE",
       "year": 2025,
-      "youtube": "eKgABCy7g1o"
+      "youtube": "eKgABCy7g1o",
+      "key": "pressure"
     },
     {
       "artist": "YoungPuppy, Dangrangto",
@@ -844,7 +927,8 @@ window.SITE_DATA = {
       "score": 9.5,
       "title": "Wrong Times (Remake)",
       "year": 2026,
-      "youtube": "h4xDaP2EiuU"
+      "youtube": "h4xDaP2EiuU",
+      "key": "wrong-times-remake"
     },
     {
       "artist": "Dương Domic",
@@ -854,7 +938,8 @@ window.SITE_DATA = {
       "score": 9,
       "title": "Mất Kết Nối",
       "year": 2024,
-      "youtube": "lRsaDQtYqAo"
+      "youtube": "lRsaDQtYqAo",
+      "key": "mat-ket-noi"
     },
     {
       "addedAt": "2026-11-26T10:49:21.704Z",
@@ -865,7 +950,8 @@ window.SITE_DATA = {
       "score": 8,
       "title": "SPOOKY",
       "year": 2024,
-      "youtube": "c12MvHsIB2o"
+      "youtube": "c12MvHsIB2o",
+      "key": "spooky"
     },
     {
       "addedAt": "2026-11-26T10:51:57.946Z",
@@ -876,7 +962,8 @@ window.SITE_DATA = {
       "score": 8,
       "title": "VOY A CRECER",
       "year": 2026,
-      "youtube": "_Y1Azzq_Jic"
+      "youtube": "_Y1Azzq_Jic",
+      "key": "voy-a-crecer"
     },
     {
       "addedAt": "2026-11-26T10:57:29.545Z",
@@ -887,7 +974,8 @@ window.SITE_DATA = {
       "score": 8,
       "title": "MONTAGEM CANTO",
       "year": 2026,
-      "youtube": "r0bRCXMAYE4"
+      "youtube": "r0bRCXMAYE4",
+      "key": "montagem-canto"
     },
     {
       "addedAt": "2026-11-26T11:02:17.463Z",
@@ -898,7 +986,8 @@ window.SITE_DATA = {
       "score": 7,
       "title": "MI RESPIRAR",
       "year": 2025,
-      "youtube": "oZkrN3qETk4"
+      "youtube": "oZkrN3qETk4",
+      "key": "mi-respirar"
     },
     {
       "addedAt": "2026-11-26T11:05:36.053Z",
@@ -909,7 +998,8 @@ window.SITE_DATA = {
       "score": 8.5,
       "title": "FUNK UNIVERSO",
       "year": 2024,
-      "youtube": "sOHPHVJBvf4"
+      "youtube": "sOHPHVJBvf4",
+      "key": "funk-universo"
     },
     {
       "addedAt": "2026-11-26T11:08:46.700Z",
@@ -920,7 +1010,8 @@ window.SITE_DATA = {
       "score": 7.5,
       "title": "FREQUÊNCIA",
       "year": 2025,
-      "youtube": "Cd9zuo9mZt4"
+      "youtube": "Cd9zuo9mZt4",
+      "key": "frequencia"
     },
     {
       "addedAt": "2026-11-26T11:11:13.780Z",
@@ -931,7 +1022,8 @@ window.SITE_DATA = {
       "score": 8,
       "title": "SENDO SENDO",
       "year": 2025,
-      "youtube": "eGAPE2sX6FM"
+      "youtube": "eGAPE2sX6FM",
+      "key": "sendo-sendo"
     },
     {
       "addedAt": "2026-11-26T11:12:50.276Z",
@@ -942,7 +1034,8 @@ window.SITE_DATA = {
       "score": 7.5,
       "title": "MONTAGEM HIKARI",
       "year": 2026,
-      "youtube": "1i5S2ZzmZ04"
+      "youtube": "1i5S2ZzmZ04",
+      "key": "montagem-hikari"
     },
     {
       "addedAt": "2026-11-26T14:59:02.377Z",
@@ -953,7 +1046,8 @@ window.SITE_DATA = {
       "score": 8,
       "title": "UNA MAS FUNK 2",
       "year": 2025,
-      "youtube": "-4saPpJU8-Y"
+      "youtube": "-4saPpJU8-Y",
+      "key": "una-mas-funk-2"
     },
     {
       "addedAt": "2026-11-26T15:01:14.283Z",
@@ -964,17 +1058,20 @@ window.SITE_DATA = {
       "score": 8,
       "title": "Dia De Fiesta (Slap House Remix)",
       "year": 2026,
-      "youtube": "sV2Y7guKCjE"
+      "youtube": "sV2Y7guKCjE",
+      "key": "dia-de-fiesta-slap-house-remix"
     },
     {
-      "addedAt": "2026-11-26T15:05:26.726Z",
-      "artist": "https://youtu.be/sV2Y7guKCjE?si=dWUnxPwhd1PGMtZO",
-      "genre": "Phonk",
-      "image": "assets/covers/song-montagem-para-64b51523.jpg",
       "rank": 96,
-      "score": 8,
+      "addedAt": "2026-11-26T15:05:26.726Z",
+      "updatedAt": "2026-12-23T06:12:42.750Z",
       "title": "MONTAGEM PARA",
+      "genre": "Phonk",
+      "score": 8,
       "year": 2026,
+      "note": null,
+      "image": "assets/covers/song-montagem-para-64b51523.jpg",
+      "artist": "菜小花",
       "youtube": "xAMqwDz-K1A"
     },
     {
@@ -986,7 +1083,8 @@ window.SITE_DATA = {
       "score": 9,
       "title": "MONTAGEM SEM PARA (Slap House Remix)",
       "year": 2026,
-      "youtube": "hMYHRuSfE8g"
+      "youtube": "hMYHRuSfE8g",
+      "key": "montagem-sem-para-slap-house-remix"
     },
     {
       "addedAt": "2026-11-26T15:08:49.207Z",
@@ -997,7 +1095,8 @@ window.SITE_DATA = {
       "score": 7,
       "title": "MONTAGEM REBOLA",
       "year": 2025,
-      "youtube": "BylPLfvm-nM"
+      "youtube": "BylPLfvm-nM",
+      "key": "montagem-rebola"
     },
     {
       "addedAt": "2026-11-26T15:12:30.187Z",
@@ -1008,7 +1107,8 @@ window.SITE_DATA = {
       "score": 8,
       "title": "Sinos De Natal (Slap House Remix)",
       "year": 2026,
-      "youtube": "fpZyhJ1sHn8"
+      "youtube": "fpZyhJ1sHn8",
+      "key": "sinos-de-natal-slap-house-remix"
     },
     {
       "addedAt": "2026-11-26T15:15:02.153Z",
@@ -1019,7 +1119,8 @@ window.SITE_DATA = {
       "score": 8,
       "title": "SO TIRED ROCK",
       "year": 2023,
-      "youtube": "IhJZs4GwKYo"
+      "youtube": "IhJZs4GwKYo",
+      "key": "so-tired-rock"
     },
     {
       "addedAt": "2026-11-26T17:26:08.715Z",
@@ -1031,7 +1132,8 @@ window.SITE_DATA = {
       "title": "WAKE UP!",
       "updatedAt": "2026-11-26T17:26:08.715Z",
       "year": 2022,
-      "youtube": "tKvEnZSoqas"
+      "youtube": "tKvEnZSoqas",
+      "key": "wake-up"
     },
     {
       "addedAt": "2026-11-27T13:41:03.759Z",
@@ -1043,7 +1145,8 @@ window.SITE_DATA = {
       "title": "BABYDOLL",
       "updatedAt": "2026-11-27T13:41:03.759Z",
       "year": 2024,
-      "youtube": "SACewLaIvbM"
+      "youtube": "SACewLaIvbM",
+      "key": "babydoll"
     },
     {
       "addedAt": "2026-11-27T13:44:38.608Z",
@@ -1055,7 +1158,8 @@ window.SITE_DATA = {
       "title": "Zouzei Funk",
       "updatedAt": "2026-11-27T13:44:38.608Z",
       "year": 2025,
-      "youtube": "4BCcPEovzwQ"
+      "youtube": "4BCcPEovzwQ",
+      "key": "zouzei-funk"
     },
     {
       "addedAt": "2026-11-27T13:46:19.351Z",
@@ -1067,7 +1171,8 @@ window.SITE_DATA = {
       "title": "Cryon",
       "updatedAt": "2026-11-27T13:46:19.351Z",
       "year": 2025,
-      "youtube": "1M4EwnEQEgE"
+      "youtube": "1M4EwnEQEgE",
+      "key": "cryon"
     },
     {
       "addedAt": "2026-11-27T13:47:28.530Z",
@@ -1079,7 +1184,8 @@ window.SITE_DATA = {
       "title": "Contempt",
       "updatedAt": "2026-11-27T13:47:28.530Z",
       "year": 2026,
-      "youtube": "1YyNFoy4VUw"
+      "youtube": "1YyNFoy4VUw",
+      "key": "contempt"
     },
     {
       "addedAt": "2026-11-27T13:50:45.608Z",
@@ -1091,7 +1197,8 @@ window.SITE_DATA = {
       "title": "Vision",
       "updatedAt": "2026-11-27T13:50:45.608Z",
       "year": 2024,
-      "youtube": "dRxJjB2Vnis"
+      "youtube": "dRxJjB2Vnis",
+      "key": "vision"
     },
     {
       "addedAt": "2026-11-27T13:55:06.707Z",
@@ -1103,7 +1210,8 @@ window.SITE_DATA = {
       "title": "VISION",
       "updatedAt": "2026-11-27T13:55:06.707Z",
       "year": 2025,
-      "youtube": "L3kVwP5b8Pk"
+      "youtube": "L3kVwP5b8Pk",
+      "key": "vision--udiennx-hxvsage-duduzinho"
     },
     {
       "addedAt": "2026-11-27T13:58:48.028Z",
@@ -1115,7 +1223,8 @@ window.SITE_DATA = {
       "title": "5:20AM",
       "updatedAt": "2026-11-27T13:58:48.028Z",
       "year": 2024,
-      "youtube": "EaYfrShYIpo"
+      "youtube": "EaYfrShYIpo",
+      "key": "5-20am"
     },
     {
       "addedAt": "2026-11-27T14:21:02.533Z",
@@ -1127,7 +1236,8 @@ window.SITE_DATA = {
       "title": "passion (Speed Up)",
       "updatedAt": "2026-11-27T14:21:02.533Z",
       "year": 2024,
-      "youtube": "JorKkcHLH_A"
+      "youtube": "JorKkcHLH_A",
+      "key": "passion-speed-up"
     },
     {
       "addedAt": "2026-11-30T16:57:48.304Z",
@@ -1139,7 +1249,8 @@ window.SITE_DATA = {
       "title": "MONTAGEM AMBRA",
       "updatedAt": "2026-11-30T16:57:48.304Z",
       "year": 2026,
-      "youtube": "mK-YlD3P3J8"
+      "youtube": "mK-YlD3P3J8",
+      "key": "montagem-ambra"
     },
     {
       "addedAt": "2026-11-30T16:59:39.588Z",
@@ -1151,7 +1262,8 @@ window.SITE_DATA = {
       "title": "MEXE VAI",
       "updatedAt": "2026-11-30T16:59:50.724Z",
       "year": 2026,
-      "youtube": "A11HU7E4Ac8"
+      "youtube": "A11HU7E4Ac8",
+      "key": "mexe-vai"
     },
     {
       "addedAt": "2026-11-30T17:01:37.537Z",
@@ -1163,7 +1275,8 @@ window.SITE_DATA = {
       "title": "MONTAGEM DIOSA",
       "updatedAt": "2026-11-30T17:01:37.537Z",
       "year": 2026,
-      "youtube": "H-AOxG_g6ao"
+      "youtube": "H-AOxG_g6ao",
+      "key": "montagem-diosa"
     },
     {
       "addedAt": "2026-11-30T17:03:09.107Z",
@@ -1175,7 +1288,8 @@ window.SITE_DATA = {
       "title": "HOVE HARDTEKK",
       "updatedAt": "2026-11-30T17:03:09.107Z",
       "year": 2026,
-      "youtube": "jalGGtHVNi8"
+      "youtube": "jalGGtHVNi8",
+      "key": "hove-hardtekk"
     },
     {
       "addedAt": "2026-11-30T17:04:36.303Z",
@@ -1187,7 +1301,8 @@ window.SITE_DATA = {
       "title": "MONTAGEM REINA",
       "updatedAt": "2026-11-30T17:04:36.303Z",
       "year": 2026,
-      "youtube": "cyMAw1QaO4c"
+      "youtube": "cyMAw1QaO4c",
+      "key": "montagem-reina"
     },
     {
       "addedAt": "2026-11-30T17:06:14.263Z",
@@ -1199,7 +1314,8 @@ window.SITE_DATA = {
       "title": "Teu Perfume",
       "updatedAt": "2026-11-30T17:06:14.263Z",
       "year": 2006,
-      "youtube": "Sy0ML9BTOB8"
+      "youtube": "Sy0ML9BTOB8",
+      "key": "teu-perfume"
     },
     {
       "addedAt": "2026-11-30T17:09:15.167Z",
@@ -1211,7 +1327,8 @@ window.SITE_DATA = {
       "title": "MONTAGEM RUNE",
       "updatedAt": "2026-11-30T17:09:15.167Z",
       "year": 2026,
-      "youtube": "UCmws1kgKxY"
+      "youtube": "UCmws1kgKxY",
+      "key": "montagem-rune"
     },
     {
       "addedAt": "2026-11-30T17:10:35.619Z",
@@ -1223,7 +1340,8 @@ window.SITE_DATA = {
       "title": "PERPETUAL",
       "updatedAt": "2026-11-30T17:10:35.619Z",
       "year": 2024,
-      "youtube": "ZJQMC4xjOa8"
+      "youtube": "ZJQMC4xjOa8",
+      "key": "perpetual"
     },
     {
       "addedAt": "2026-11-30T17:12:18.396Z",
@@ -1235,7 +1353,8 @@ window.SITE_DATA = {
       "title": "QUANTUM 2.0",
       "updatedAt": "2026-11-30T17:12:18.396Z",
       "year": 2026,
-      "youtube": "g8YlhXu6upo"
+      "youtube": "g8YlhXu6upo",
+      "key": "quantum-2-0"
     },
     {
       "addedAt": "2026-11-30T17:13:49.172Z",
@@ -1247,7 +1366,8 @@ window.SITE_DATA = {
       "title": "TUCA DONKA",
       "updatedAt": "2026-11-30T17:13:49.172Z",
       "year": 2023,
-      "youtube": "GfyGthkmUqM"
+      "youtube": "GfyGthkmUqM",
+      "key": "tuca-donka"
     },
     {
       "addedAt": "2026-11-30T17:19:12.297Z",
@@ -1259,7 +1379,8 @@ window.SITE_DATA = {
       "title": "FUNK NA MIRA (Slap House Remix)",
       "updatedAt": "2026-11-30T17:20:02.915Z",
       "year": 2026,
-      "youtube": "TAMGvt8KKAQ"
+      "youtube": "TAMGvt8KKAQ",
+      "key": "funk-na-mira-slap-house-remix"
     },
     {
       "addedAt": "2026-12-03T10:36:47.719Z",
@@ -1271,7 +1392,8 @@ window.SITE_DATA = {
       "title": "HIPNOTIZA",
       "updatedAt": "2026-12-03T10:36:47.719Z",
       "year": 2026,
-      "youtube": "MP6gOT6qbLc"
+      "youtube": "MP6gOT6qbLc",
+      "key": "hipnotiza"
     },
     {
       "addedAt": "2026-12-07T12:55:04.934Z",
@@ -1283,7 +1405,8 @@ window.SITE_DATA = {
       "title": "LALALA PIPIPI FUNK",
       "updatedAt": "2026-12-07T13:01:37.270Z",
       "year": 2026,
-      "youtube": "OevPCK4vfLo"
+      "youtube": "OevPCK4vfLo",
+      "key": "lalala-pipipi-funk"
     },
     {
       "addedAt": "2026-12-07T12:58:49.487Z",
@@ -1295,19 +1418,21 @@ window.SITE_DATA = {
       "title": "REVENGE",
       "updatedAt": "2026-12-07T12:58:49.487Z",
       "year": 2025,
-      "youtube": "0d92etN3lA0"
+      "youtube": "0d92etN3lA0",
+      "key": "revenge"
     },
     {
       "addedAt": "2026-12-07T13:00:24.720Z",
       "artist": "MoonDeity",
       "genre": "Phonk",
-      "image": "assets/covers/song-neon-blade-66c26788.jpg",
+      "image": "assets/covers/song-neon-blade-bfdc3f3a.jpg",
       "rank": 124,
       "score": 8.5,
       "title": "NEON BLADE",
       "updatedAt": "2026-12-07T13:00:24.720Z",
       "year": 2022,
-      "youtube": "dvQJIgjlR3I"
+      "youtube": "dvQJIgjlR3I",
+      "key": "neon-blade"
     },
     {
       "addedAt": "2026-12-07T13:04:06.388Z",
@@ -1319,7 +1444,8 @@ window.SITE_DATA = {
       "title": "RAVE",
       "updatedAt": "2026-12-07T13:04:06.388Z",
       "year": 2022,
-      "youtube": "PTZgxW_3LIQ"
+      "youtube": "PTZgxW_3LIQ",
+      "key": "rave"
     },
     {
       "addedAt": "2026-12-14T16:05:26.107Z",
@@ -1331,7 +1457,8 @@ window.SITE_DATA = {
       "title": "MONTAGEM MYTHICAL (SLOWED)",
       "updatedAt": "2026-12-14T16:05:26.107Z",
       "year": 2026,
-      "youtube": "IC0lbbnd4rI"
+      "youtube": "IC0lbbnd4rI",
+      "key": "montagem-mythical-slowed"
     },
     {
       "addedAt": "2026-12-14T16:06:51.835Z",
@@ -1343,7 +1470,8 @@ window.SITE_DATA = {
       "title": "MONTAGEM MYTHICAL 2",
       "updatedAt": "2026-12-14T16:06:51.835Z",
       "year": 2026,
-      "youtube": "BLiKZPW4pfI"
+      "youtube": "BLiKZPW4pfI",
+      "key": "montagem-mythical-2"
     },
     {
       "addedAt": "2026-12-14T16:08:21.593Z",
@@ -1355,7 +1483,8 @@ window.SITE_DATA = {
       "title": "PAPI SAXO",
       "updatedAt": "2026-12-14T16:08:21.593Z",
       "year": 2026,
-      "youtube": "P1ob6LzAl3o"
+      "youtube": "P1ob6LzAl3o",
+      "key": "papi-saxo"
     },
     {
       "addedAt": "2026-12-14T16:09:59.756Z",
@@ -1367,7 +1496,8 @@ window.SITE_DATA = {
       "title": "MONTAGEM FEARLESS",
       "updatedAt": "2026-12-14T16:09:59.756Z",
       "year": 2026,
-      "youtube": "Jft2KBSKnjs"
+      "youtube": "Jft2KBSKnjs",
+      "key": "montagem-fearless"
     },
     {
       "addedAt": "2026-12-14T16:11:16.709Z",
@@ -1379,7 +1509,8 @@ window.SITE_DATA = {
       "title": "SAVELA",
       "updatedAt": "2026-12-14T16:11:16.709Z",
       "year": 2026,
-      "youtube": "TyBjEA-L_Ek"
+      "youtube": "TyBjEA-L_Ek",
+      "key": "savela"
     },
     {
       "addedAt": "2026-12-14T16:12:43.042Z",
@@ -1391,7 +1522,8 @@ window.SITE_DATA = {
       "title": "MONTAGEM PERIGOSA",
       "updatedAt": "2026-12-14T16:12:43.042Z",
       "year": 2025,
-      "youtube": "5NQ-gTgJFjw"
+      "youtube": "5NQ-gTgJFjw",
+      "key": "montagem-perigosa"
     },
     {
       "addedAt": "2026-12-14T16:15:42.686Z",
@@ -1403,7 +1535,8 @@ window.SITE_DATA = {
       "title": "CANTA LA",
       "updatedAt": "2026-12-14T16:15:42.686Z",
       "year": 2025,
-      "youtube": "F1s-GALwi-w"
+      "youtube": "F1s-GALwi-w",
+      "key": "canta-la"
     },
     {
       "addedAt": "2026-12-14T16:22:15.031Z",
@@ -1415,19 +1548,21 @@ window.SITE_DATA = {
       "title": "VAI CONEXÃO",
       "updatedAt": "2026-12-14T16:22:15.031Z",
       "year": 2025,
-      "youtube": "IiP72RC7ujc"
+      "youtube": "IiP72RC7ujc",
+      "key": "vai-conexao"
     },
     {
       "addedAt": "2026-12-19T14:13:07.170Z",
       "artist": "DJ FKU",
       "genre": "Phonk",
-      "image": "assets/covers/song-montagem-degelo-e99ed831.jpg",
+      "image": "assets/covers/song-montagem-degelo-a5ac3234.jpg",
       "rank": 134,
       "score": 7,
       "title": "MONTAGEM DEGELO",
       "updatedAt": "2026-12-19T14:13:07.170Z",
       "year": 2026,
-      "youtube": "zOFLXkyF3W8"
+      "youtube": "zOFLXkyF3W8",
+      "key": "montagem-degelo"
     },
     {
       "addedAt": "2026-12-19T14:14:16.953Z",
@@ -1439,7 +1574,8 @@ window.SITE_DATA = {
       "title": "MONTAGEM AHORA",
       "updatedAt": "2026-12-19T14:14:16.953Z",
       "year": 2026,
-      "youtube": "XRfpgHmeNbQ"
+      "youtube": "XRfpgHmeNbQ",
+      "key": "montagem-ahora"
     },
     {
       "addedAt": "2026-12-19T14:15:39.985Z",
@@ -1450,31 +1586,34 @@ window.SITE_DATA = {
       "title": "ROSA",
       "updatedAt": "2026-12-19T14:15:39.985Z",
       "year": 2026,
-      "youtube": "xb83MISx-60"
+      "youtube": "xb83MISx-60",
+      "key": "rosa"
     },
     {
       "addedAt": "2026-12-19T14:16:47.432Z",
       "artist": "DARKANASE, JXNDRO",
       "genre": "Phonk",
-      "image": "assets/covers/song-montagem-fuerza-2154352c.jpg",
+      "image": "assets/covers/song-montagem-fuerza-cb20807c.jpg",
       "rank": 137,
       "score": 8.5,
       "title": "MONTAGEM FUERZA",
       "updatedAt": "2026-12-19T14:16:47.432Z",
       "year": 2028,
-      "youtube": "AKlaQw7wDoc"
+      "youtube": "AKlaQw7wDoc",
+      "key": "montagem-fuerza"
     },
     {
       "addedAt": "2026-12-19T14:18:04.233Z",
       "artist": "NUEKI",
       "genre": "Phonk",
-      "image": "assets/covers/song-montagem-imperial-ac63cdfb.jpg",
+      "image": "assets/covers/song-montagem-imperial-962f1300.jpg",
       "rank": 138,
       "score": 7,
       "title": "MONTAGEM IMPERIAL",
       "updatedAt": "2026-12-19T14:18:04.233Z",
       "year": 2026,
-      "youtube": "_LuIJkfw4Ag"
+      "youtube": "_LuIJkfw4Ag",
+      "key": "montagem-imperial"
     },
     {
       "addedAt": "2026-12-19T14:19:29.894Z",
@@ -1486,19 +1625,21 @@ window.SITE_DATA = {
       "title": "DELÁ VEMO",
       "updatedAt": "2026-12-19T14:19:29.894Z",
       "year": 2025,
-      "youtube": "xkFerSauLDA"
+      "youtube": "xkFerSauLDA",
+      "key": "dela-vemo"
     },
     {
       "addedAt": "2026-12-19T14:22:58.351Z",
       "artist": "Rushex, YAQUP DURAN, MONTAGEM",
       "genre": "Phonk",
-      "image": "assets/covers/song-montagem-vandela-b0881bb7.jpg",
+      "image": "assets/covers/song-montagem-vandela-ad932f15.jpg",
       "rank": 140,
       "score": 8,
       "title": "MONTAGEM VANDELA",
       "updatedAt": "2026-12-19T14:22:58.351Z",
       "year": 2026,
-      "youtube": "GtIx-lDW2x0"
+      "youtube": "GtIx-lDW2x0",
+      "key": "montagem-vandela"
     },
     {
       "addedAt": "2026-12-19T14:26:59.930Z",
@@ -1510,91 +1651,99 @@ window.SITE_DATA = {
       "title": "MTG DANÇAR",
       "updatedAt": "2026-12-19T14:26:59.930Z",
       "year": 2025,
-      "youtube": "i212alr5kAo"
+      "youtube": "i212alr5kAo",
+      "key": "mtg-dancar"
     },
     {
       "addedAt": "2026-12-19T14:29:20.238Z",
       "artist": "sma$her",
       "genre": "Phonk",
-      "image": "assets/covers/song-danca-de-verao-53bfcf67.jpg",
+      "image": "assets/covers/song-danca-de-verao-cbc7ea0c.jpg",
       "rank": 142,
       "score": 8,
       "title": "DANÇA DE VERÃO",
       "updatedAt": "2026-12-19T14:29:20.238Z",
       "year": 2025,
-      "youtube": "Q1Hta4K6qVM"
+      "youtube": "Q1Hta4K6qVM",
+      "key": "danca-de-verao"
     },
     {
       "addedAt": "2026-12-19T14:31:12.420Z",
       "artist": "LUMIX, KXRSED",
       "genre": "Phonk",
-      "image": "assets/covers/song-montagem-noche-11af7728.jpg",
+      "image": "assets/covers/song-montagem-noche-f2ce7004.jpg",
       "rank": 143,
       "score": 6.5,
       "title": "MONTAGEM NOCHE",
       "updatedAt": "2026-12-19T14:31:12.420Z",
       "year": 2025,
-      "youtube": "eDjHobBGcdg"
+      "youtube": "eDjHobBGcdg",
+      "key": "montagem-noche"
     },
     {
       "addedAt": "2026-12-19T14:33:27.786Z",
       "artist": "Michita, 愛海",
       "genre": "J-pop",
-      "image": "assets/covers/song-cry-for-me-b2626f5d.jpg",
+      "image": "assets/covers/song-cry-for-me-305a92cf.jpg",
       "rank": 144,
       "score": 10,
       "title": "Cry For Me",
       "updatedAt": "2026-12-19T14:33:27.786Z",
       "year": 2013,
-      "youtube": "HVBnpC1b_5Y"
+      "youtube": "HVBnpC1b_5Y",
+      "key": "cry-for-me"
     },
     {
       "addedAt": "2026-12-21T14:38:13.069Z",
       "artist": "MGD, QUARSHY, i3lueberry",
       "genre": "Phonk",
-      "image": "assets/covers/song-brega-do-tempo-7e561676.jpg",
+      "image": "assets/covers/song-brega-do-tempo-63a29d83.jpg",
       "rank": 145,
       "score": 6.5,
       "title": "BREGA DO TEMPO",
       "updatedAt": "2026-12-21T14:38:13.069Z",
       "year": 2026,
-      "youtube": "-LLS36nUZNM"
+      "youtube": "-LLS36nUZNM",
+      "key": "brega-do-tempo"
     },
     {
       "addedAt": "2026-12-21T14:39:34.653Z",
       "artist": "DJ KVNXD, itssimannn!",
       "genre": "Phonk",
-      "image": "assets/covers/song-montagem-one-more-game-a46b7958.jpg",
+      "image": "assets/covers/song-montagem-one-more-game-49926951.jpg",
       "rank": 146,
       "score": 7,
       "title": "MONTAGEM ONE MORE GAME",
       "updatedAt": "2026-12-21T14:39:34.653Z",
       "year": 2026,
-      "youtube": "bsdPeW-dzGM"
+      "youtube": "bsdPeW-dzGM",
+      "key": "montagem-one-more-game"
     },
     {
       "addedAt": "2026-12-21T14:44:10.955Z",
       "artist": "Sayfalse, TRXVELER, DJ ALIM",
       "genre": "Phonk",
-      "image": "assets/covers/song-dare-9d9b1f69.jpg",
+      "image": "assets/covers/song-dare-bfda3091.jpg",
       "rank": 147,
       "score": 8.5,
       "title": "DARE",
       "updatedAt": "2026-12-21T14:44:10.955Z",
       "year": 2024,
-      "youtube": "Svx6-9HLEgQ"
+      "youtube": "Svx6-9HLEgQ",
+      "key": "dare"
     },
     {
       "addedAt": "2026-12-21T14:46:02.213Z",
       "artist": "FindMyName",
       "genre": "Phonk",
-      "image": "assets/covers/song-show-me-the-back-633852cf.jpg",
+      "image": "assets/covers/song-show-me-the-back-404693a3.jpg",
       "rank": 148,
       "score": 8,
       "title": "Show Me The Back",
       "updatedAt": "2026-12-21T14:46:02.213Z",
       "year": 2022,
-      "youtube": "qYN5_H_GgRk"
+      "youtube": "qYN5_H_GgRk",
+      "key": "show-me-the-back"
     },
     {
       "addedAt": "2026-12-21T14:48:42.298Z",
@@ -1606,31 +1755,34 @@ window.SITE_DATA = {
       "title": "Komorebi",
       "updatedAt": "2026-12-21T14:48:42.298Z",
       "year": 2019,
-      "youtube": "_Zvy2PidEMc"
+      "youtube": "_Zvy2PidEMc",
+      "key": "komorebi"
     },
     {
       "addedAt": "2026-12-21T14:51:01.150Z",
       "artist": "DG812",
       "genre": "EDM",
-      "image": "assets/covers/song-we-will-meet-again-631007bf.jpg",
+      "image": "assets/covers/song-we-will-meet-again-b08b6a77.jpg",
       "rank": 150,
       "score": 8.5,
       "title": "We Will Meet Again",
       "updatedAt": "2026-12-21T14:51:01.150Z",
       "year": 2024,
-      "youtube": "G1wzzavDqYw"
+      "youtube": "G1wzzavDqYw",
+      "key": "we-will-meet-again"
     },
     {
       "addedAt": "2026-12-21T14:52:13.624Z",
       "artist": "DG812",
       "genre": "EDM",
-      "image": "assets/covers/song-wuzhen-631007bf.jpg",
+      "image": "assets/covers/song-wuzhen-b08b6a77.jpg",
       "rank": 151,
       "score": 7.5,
       "title": "Wuzhen",
       "updatedAt": "2026-12-21T14:52:13.624Z",
       "year": 2024,
-      "youtube": "3pbFmR-zKYg"
+      "youtube": "3pbFmR-zKYg",
+      "key": "wuzhen"
     },
     {
       "addedAt": "2026-12-21T14:54:47.648Z",
@@ -1642,19 +1794,21 @@ window.SITE_DATA = {
       "title": "Fly Again",
       "updatedAt": "2026-12-21T14:54:47.648Z",
       "year": 2021,
-      "youtube": "YBV-7X0tDRU"
+      "youtube": "YBV-7X0tDRU",
+      "key": "fly-again"
     },
     {
       "addedAt": "2026-12-21T14:59:16.328Z",
       "artist": "Hatsune Miku, Wotamin",
       "genre": "J-pop, Cover",
-      "image": "assets/covers/song-yume-to-hazakura-wotamin-cover-da665053.jpg",
+      "image": "assets/covers/song-yume-to-hazakura-wotamin-cover-cbb3668f.jpg",
       "rank": 153,
       "score": 10,
       "title": "Yume To Hazakura (Wotamin Cover)",
       "updatedAt": "2026-12-21T15:15:36.824Z",
       "year": 2013,
-      "youtube": "N5HxbW_OcJI"
+      "youtube": "N5HxbW_OcJI",
+      "key": "yume-to-hazakura-wotamin-cover"
     },
     {
       "addedAt": "2026-12-21T15:04:31.763Z",
@@ -1666,7 +1820,8 @@ window.SITE_DATA = {
       "title": "mumei (EONI Remix)",
       "updatedAt": "2026-12-21T15:15:15.520Z",
       "year": 2023,
-      "youtube": "1SjbWg7xvG4"
+      "youtube": "1SjbWg7xvG4",
+      "key": "mumei-eoni-remix"
     },
     {
       "addedAt": "2026-12-21T15:13:27.518Z",
@@ -1678,7 +1833,8 @@ window.SITE_DATA = {
       "title": "Amanojaku (Wing Piano Ver) [Akie秋绘 Cover]",
       "updatedAt": "2026-12-21T15:16:15.572Z",
       "year": 2016,
-      "youtube": "EoxRhxsTmNg"
+      "youtube": "EoxRhxsTmNg",
+      "key": "amanojaku-wing-piano-ver-akie-cover"
     },
     {
       "addedAt": "2026-12-21T15:18:18.456Z",
@@ -1690,31 +1846,34 @@ window.SITE_DATA = {
       "title": "Helen-Soul Glade",
       "updatedAt": "2026-12-21T15:18:18.456Z",
       "year": 2022,
-      "youtube": "WWepY_0JT90"
+      "youtube": "WWepY_0JT90",
+      "key": "helen-soul-glade"
     },
     {
       "addedAt": "2026-12-21T15:20:30.574Z",
       "artist": "RUQOA, Yuca",
       "genre": "EDM",
-      "image": "assets/covers/song-farewell-e64ce981.jpg",
+      "image": "assets/covers/song-farewell-44adfbfb.jpg",
       "rank": 157,
       "score": 8,
       "title": "Farewell",
       "updatedAt": "2026-12-21T15:20:30.574Z",
       "year": 2020,
-      "youtube": "FpwzdUVkYBs"
+      "youtube": "FpwzdUVkYBs",
+      "key": "farewell"
     },
     {
       "addedAt": "2026-12-21T15:24:45.363Z",
       "artist": "JVKE",
       "genre": "US-UK",
-      "image": "assets/covers/song-golden-hour-6ed2af84.jpg",
+      "image": "assets/covers/song-golden-hour-a587e90b.jpg",
       "rank": 158,
       "score": 9,
       "title": "golden hour",
       "updatedAt": "2026-12-21T15:24:45.363Z",
       "year": 2022,
-      "youtube": "UsR08cY8k0A"
+      "youtube": "UsR08cY8k0A",
+      "key": "golden-hour"
     },
     {
       "addedAt": "2026-12-21T15:27:58.160Z",
@@ -1726,19 +1885,21 @@ window.SITE_DATA = {
       "title": "faith chalice",
       "updatedAt": "2026-12-21T15:27:58.161Z",
       "year": 2024,
-      "youtube": "SNCk_8NpcYo"
+      "youtube": "SNCk_8NpcYo",
+      "key": "faith-chalice"
     },
     {
       "addedAt": "2026-12-21T15:32:25.754Z",
       "artist": "z²",
       "genre": "J-pop",
-      "image": "assets/covers/song-contradiction-63ddd26a.jpg",
+      "image": "assets/covers/song-contradiction-d735d93e.jpg",
       "rank": 160,
       "score": 10,
       "title": "Contradiction",
       "updatedAt": "2026-12-21T15:32:25.754Z",
       "year": 2023,
-      "youtube": "ukC49VnT_wQ"
+      "youtube": "ukC49VnT_wQ",
+      "key": "contradiction"
     }
   ],
   "anime": [
@@ -1751,7 +1912,8 @@ window.SITE_DATA = {
       "status": "Đã xem",
       "title": "86: Eighty Six",
       "year": 2021,
-      "youtube": null
+      "youtube": null,
+      "key": "86-eighty-six"
     },
     {
       "episodes": 12,
@@ -1762,7 +1924,8 @@ window.SITE_DATA = {
       "status": "Đã xem",
       "title": "86: Eighty Six Part 2",
       "year": 2021,
-      "youtube": null
+      "youtube": null,
+      "key": "86-eighty-six-part-2"
     },
     {
       "episodes": 12,
@@ -1773,7 +1936,8 @@ window.SITE_DATA = {
       "status": "Đã xem",
       "title": "Bocchi the Rock!",
       "year": 2022,
-      "youtube": null
+      "youtube": null,
+      "key": "bocchi-the-rock"
     },
     {
       "alt": "Tenten Kakumei",
@@ -1785,7 +1949,8 @@ window.SITE_DATA = {
       "status": "Đã xem",
       "title": "Tensei Oujo to Tensai Reijou no Mahou Kakumei",
       "year": 2023,
-      "youtube": null
+      "youtube": null,
+      "key": "tensei-oujo-to-tensai-reijou-no-mahou-kakumei"
     },
     {
       "alt": "Attack on Titan",
@@ -1797,7 +1962,8 @@ window.SITE_DATA = {
       "status": "Đã xem",
       "title": "Shingeki no Kyojin",
       "year": 2013,
-      "youtube": null
+      "youtube": null,
+      "key": "shingeki-no-kyojin"
     },
     {
       "alt": "Reincarnated as an Aristocrat with Appraisa",
@@ -1809,7 +1975,8 @@ window.SITE_DATA = {
       "status": "Đã xem",
       "title": "Tensei Kizoku, Kantei Skill de Nariagaru",
       "year": 2024,
-      "youtube": null
+      "youtube": null,
+      "key": "tensei-kizoku-kantei-skill-de-nariagaru"
     },
     {
       "alt": "The Angel Next Door Spoils Me Rotten",
@@ -1821,7 +1988,8 @@ window.SITE_DATA = {
       "status": "Đã xem",
       "title": "Otonari no Tenshi-sama ni Itsunomanika Dame Ningen ni Sareteita Ken",
       "year": 2023,
-      "youtube": null
+      "youtube": null,
+      "key": "otonari-no-tenshi-sama-ni-itsunomanika-dame-ningen-ni-sareteita-ken"
     },
     {
       "addedAt": "2026-11-26T09:30:07.008Z",
@@ -1834,7 +2002,8 @@ window.SITE_DATA = {
       "status": "Đã xem",
       "title": "Tensei Shitara Ken Deshita",
       "year": 2022,
-      "youtube": null
+      "youtube": null,
+      "key": "tensei-shitara-ken-deshita"
     }
   ]
 };
