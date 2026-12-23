@@ -185,6 +185,9 @@
     }
 
     const commentedItems = (commentItemsByUid[uid] || new Set()).size;
+    const tierItems = tierlistRaw && Array.isArray(tierlistRaw.tiers)
+      ? tierlistRaw.tiers.reduce((sum, tier) => sum + (Array.isArray(tier.items) ? tier.items.length : 0), 0)
+      : 0;
     const exp = (songVotes.length + animeVotes.length) * EXP_PER_VOTE + commentedItems * EXP_PER_COMMENT_ITEM;
     const level = levelFromExp(exp);
     const ranked = Object.entries(expByUid).filter(([, e]) => e > 0).sort((a, b) => b[1] - a[1]);
@@ -263,6 +266,17 @@
         <span>🖼 Khung: <b>${esc(level.emoji)} ${esc(level.realm)}</b></span>
         ${isMine && eggFound ? '<span class="egg-secret-chip">🌙 Danh hiệu ẩn: <b>Kẻ Dò Đường</b></span>' : ""}
       </div>
+      ${(() => {
+        if (!window.SORICIA_BADGES) return "";
+        return window.SORICIA_BADGES.renderHtml({
+          votes: songVotes.length,
+          anime: animeVotes.length,
+          comments: commentedItems,
+          level: level.level,
+          tierItems,
+          egg: isMine && eggFound
+        }, { includeLocal: isMine, title: "Huy hiệu" });
+      })()}
       <h3 class="my-heading">Bài hát đã vote</h3>
       ${songVotes.length ? songVotes.slice().sort(byScore).slice(0, 50).map(voteRow).join("") : '<p class="comment-sub">Chưa vote bài hát nào.</p>'}
       ${songVotes.length > 50 ? `<p class="comment-sub">… và ${songVotes.length - 50} bài nữa.</p>` : ""}
