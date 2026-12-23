@@ -136,6 +136,25 @@ window.SITE_CONFIG = {
 
 Rules chỉ cho phép khách đọc bảng `votes` và ghi số từ 1–10 vào từng lượt chấm; không cho xoá hoặc ghi dữ liệu ngoài phạm vi đó. URL database là thông tin công khai, không phải secret.
 
+### Publish Rules bằng dòng lệnh (không cần dán tay)
+
+Repo đã có sẵn `firebase.json` (trỏ `database.rules` → `firebase/rules.json`) và `.firebaserc` (project `soricia`), nên chỉ cần 2 lệnh trong thư mục repo:
+
+```bash
+npx firebase-tools@latest login                 # đăng nhập fghrtyu1203@gmail.com
+npx firebase-tools@latest deploy --only database --project soricia
+```
+
+Lần đầu `login` sẽ mở trình duyệt để chọn tài khoản. Máy chưa có Node thì cài Node LTS trước (`node --version` ≥ 18). Sau khi deploy, Console → **Realtime Database → Rules** sẽ hiện đúng nội dung file, và tab **Rules** báo *“Published”*.
+
+Kiểm tra nhanh sau khi publish (đã có `commentLikes` là đúng bản mới):
+
+```bash
+curl "https://soricia-default-rtdb.firebaseio.com/commentLikes.json?shallow=true"
+```
+
+Cách khác nếu không muốn cài gì: mở https://console.firebase.google.com/project/soricia/database/soricia-default-rtdb/rules, dán toàn bộ `firebase/rules.json` rồi bấm **Publish**.
+
 ## Hai chế độ xem bài hát
 
 Phần Âm nhạc có 2 tab:

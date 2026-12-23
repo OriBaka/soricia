@@ -364,7 +364,7 @@
   const initialsFor = (title) => String(title).split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join("").toUpperCase();
 
   function normalize(list, prefix) {
-    return (Array.isArray(list) ? list : []).map((item, i) => {
+    const items = (Array.isArray(list) ? list : []).map((item, i) => {
       const clean = { ...item };
       clean.id = clean.id || uid(prefix);
       clean.index = i;
@@ -375,6 +375,9 @@
       clean.youtube = youtubeId(clean.youtube) || null;
       return clean;
     });
+    const keys = uniqueKeys(items);
+    items.forEach((item) => { item.key = keys.get(item); });
+    return items;
   }
 
   function seedCollection() {
@@ -478,8 +481,31 @@
     return enabled;
   }
 
-  function songKey(song) {
+  function baseKeyOf(song) {
     return fold(song.title).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "song-" + (song.index || 0);
+  }
+
+  // Hai mục trùng tên sẽ trùng khoá vote; tách bằng hậu tố tên nghệ sĩ (mục đầu giữ khoá gốc để không mất phiếu cũ).
+  function uniqueKeys(list) {
+    const used = new Set();
+    const map = new Map();
+    (list || []).forEach((item) => {
+      let key = baseKeyOf(item);
+      if (used.has(key)) {
+        const tail = fold(item.artist || "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 28);
+        let next = key + "--" + (tail || "khac");
+        let n = 2;
+        while (used.has(next)) next = key + "--" + (tail || "khac") + "-" + n++;
+        key = next;
+      }
+      used.add(key);
+      map.set(item, key);
+    });
+    return map;
+  }
+
+  function songKey(song) {
+    return (song && song.key) || baseKeyOf(song);
   }
 
   function voteKey(item, kind = "song") {
