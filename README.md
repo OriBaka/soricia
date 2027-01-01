@@ -180,6 +180,18 @@ Phần Anime dùng **cùng cơ chế 2 tab** (`Bảng xếp hạng` / `Vote anim
 
 Ngoài chip thể loại, anime có thêm chip lọc **Tất cả / Đã xem / Đang xem**. Mục mới thêm trong vòng 7 ngày có nhãn **MỚI**. Mỗi bài/anime có nút **🔗 Chia sẻ** để copy link dạng `#item=anime:<tên>` — mở link sẽ cuộn tới đúng mục. Khi chế độ Firebase đang bật, web kiểm tra phiên bản dữ liệu mỗi 30 giây và tự lấy bản mới mà không cần tải lại trang (kể cả khi bạn đang mở tab cũ).
 
+## 📊 Bảng điều khiển cho chủ web
+
+Mở web bằng `?admin=1` (hoặc đang ở chế độ chủ web) → bấm **Quản lý** → tab **📊 Tổng quan**. Toàn bộ số liệu đọc trực tiếp từ Firebase, chỉ chủ web thấy, không ghi gì lên database.
+
+- **4 thẻ số**: *Trong danh sách* (số bài + anime), *Tổng phiếu* (tách nhạc/anime), *Người đã chấm* (kèm trung bình phiếu/người), *Bình luận* (kèm số trả lời).
+- **Biểu đồ 14 ngày**: số phiếu theo từng ngày (dựa trên `voteTimes`), kèm pill `🔥 N phiếu / 7 ngày`. Chưa có `voteTimes` thì hiện dòng nhắc publish Rules.
+- **Top tăng hạng tuần này**: 5 mục nhận nhiều phiếu nhất trong 7 ngày, bấm tên là nhảy tới đúng bài/anime.
+- **Cần chú ý**: mục thiếu ảnh bìa, bài thiếu link YouTube, mục chưa có lượt chấm — kèm tên vài mục đầu.
+- **Bình luận mới nhất**: 5 bình luận gần nhất, có nhãn *trả lời* và thời gian tương đối (“3 giờ trước”).
+- Nút **↻ Làm mới** tải lại số liệu; rời tab rồi quay lại cũng tự tải mới.
+- Không tốn thêm quyền nào: chỉ đọc `votes`, `voteTimes`, `comments` (đều đang cho đọc công khai).
+
 ## Bảng xếp hạng tuần / tháng
 
 Ngoài **Điểm cộng đồng**, ô **Sắp xếp** có thêm **🔥 Nổi bật tuần này** và **📅 Nổi bật tháng này** (cả trang nhạc và anime): mục nào nhận nhiều phiếu trong 7 / 30 ngày gần nhất thì đứng trước, hoà thì xếp theo điểm cộng đồng. Mỗi dòng hiện chip `🔥 N phiếu tuần này` (hoặc tháng) để thấy ngay mục đang được chấm nhiều; dưới thanh công cụ có dòng ghi chú nêu rõ mốc ngày đang tính.

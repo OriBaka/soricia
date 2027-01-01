@@ -3089,6 +3089,204 @@
     $("#song-form").hidden = tab !== "song";
     $("#anime-form").hidden = tab !== "anime";
     $("#data-tools").hidden = tab !== "data";
+    const dash = $("#dash-panel");
+    if (dash) dash.hidden = tab !== "dash";
+    if (tab === "dash") loadDashboard();
+  }
+
+  /* ---------- 📊 Bảng điều khiển cho chủ web ---------- */
+  const DASH_DAYS = 14;
+  let dashBusy = false;
+
+  function dashFetch(url) {
+    return fetch(url)
+      .then((res) => (res && res.ok ? res.json() : null))
+      .catch(() => null);
+  }
+
+  function dashKindMap(kind) {
+    const map = new Map();
+    (kind === "anime" ? anime : songs).forEach((item) => map.set(voteKey(item, kind), item));
+    return map;
+  }
+
+  function dashTimeAgo(ts) {
+    const diff = Date.now() - Number(ts || 0);
+    if (!Number.isFinite(diff) || diff < 0) return "vừa xong";
+    const mins = Math.floor(diff / 60000);
+    if (mins < 1) return "vừa xong";
+    if (mins < 60) return mins + " phút trước";
+    const hours = Math.floor(mins / 60);
+    if (hours < 24) return hours + " giờ trước";
+    const days = Math.floor(hours / 24);
+    if (days < 30) return days + " ngày trước";
+    return new Date(Number(ts)).toLocaleDateString("vi-VN");
+  }
+
+  function setDashText(id, value) {
+    const el = $("#" + id);
+    if (el) el.textContent = String(value);
+  }
+
+  function renderDashEmpty(id, html) {
+    const el = $("#" + id);
+    if (el) el.innerHTML = html;
+  }
+
+  async function loadDashboard() {
+    const root = $("#dash-panel");
+    if (!root) return;
+    const status = $("#dash-status");
+    const showStatus = (text) => {
+      if (!status) return;
+      status.hidden = !text;
+      status.textContent = text || "";
+    };
+    if (!VOTES_ENABLED) { showStatus("Bình chọn đang tắt (firebaseUrl trống) nên chưa có số liệu."); return; }
+    if (dashBusy) return;
+    dashBusy = true;
+    showStatus("Đang tải số liệu từ Firebase…");
+    try {
+      const [votesData, timesData, commentsData] = await Promise.all([
+        dashFetch(firebaseUrl(VOTES_PATH)),
+        dashFetch(firebaseUrl(VOTE_TIMES_PATH)),
+        dashFetch(firebaseUrl(COMMENTS_PATH))
+      ]);
+      const votes = votesData && typeof votesData === "object" ? votesData : {};
+      const times = timesData && typeof timesData === "object" ? timesData : {};
+      const comments = commentsData && typeof commentsData === "object" ? commentsData : {};
+
+      // ---- phiếu ----
+      let songVotes = 0, animeVotes = 0;
+      const voters = new Set();
+      Object.entries(votes).forEach(([voteId, bucket]) => {
+        Object.entries(bucket && typeof bucket === "object" ? bucket : {}).forEach(([uid, raw]) => {
+          const n = Number(raw);
+          if (!(n >= 1 && n <= 10)) return;
+          voters.add(uid);
+          if (voteId.startsWith("anime-")) animeVotes++;
+          else songVotes++;
+        });
+      });
+      const totalVotes = songVotes + animeVotes;
+      setDashText("dash-items", songs.length + anime.length);
+      setDashText("dash-items-sub", `${songs.length} bài hát · ${anime.length} anime`);
+      setDashText("dash-votes", totalVotes.toLocaleString("vi-VN"));
+      setDashText("dash-votes-sub", `${songVotes.toLocaleString("vi-VN")} phiếu nhạc · ${animeVotes.toLocaleString("vi-VN")} anime`);
+      setDashText("dash-voters", voters.size.toLocaleString("vi-VN"));
+      setDashText("dash-voters-sub", totalVotes && voters.size ? `trung bình ${(totalVotes / voters.size).toFixed(1)} phiếu/người` : "tài khoản đã chấm");
+
+      // ---- bình luận ----
+      let commentCount = 0, replyCount = 0;
+      const recent = [];
+      Object.entries(comments).forEach(([itemKey, bucket]) => {
+        Object.entries(bucket && typeof bucket === "object" ? bucket : {}).forEach(([id, c]) => {
+          if (!c || typeof c !== "object" || !String(c.text || "").trim()) return;
+          commentCount++;
+          if (c.parent) replyCount++;
+          recent.push({ itemKey, id, text: String(c.text), uid: c.uid || "", at: Number(c.at) || 0, parent: c.parent || null });
+        });
+      });
+      recent.sort((a, b) => b.at - a.at);
+      setDashText("dash-comment-total", commentCount.toLocaleString("vi-VN"));
+      setDashText("dash-comments-sub", replyCount ? `gồm ${replyCount} trả lời` : "gồm cả trả lời");
+
+      // ---- phiếu theo ngày (14 ngày) ----
+      const now = Date.now();
+      const dayMs = 86400000;
+      const startOfToday = new Date(); startOfToday.setHours(0, 0, 0, 0);
+      const days = [];
+      for (let i = DASH_DAYS - 1; i >= 0; i--) {
+        const day = new Date(startOfToday.getTime() - i * dayMs);
+        days.push({ time: day.getTime(), label: `${String(day.getDate()).padStart(2, "0")}/${String(day.getMonth() + 1).padStart(2, "0")}`, count: 0 });
+      }
+      const weekStart = now - 7 * dayMs;
+      const weekByItem = new Map();
+      let weekVotes = 0;
+      let timesSeen = 0;
+      Object.entries(times).forEach(([voteId, bucket]) => {
+        Object.values(bucket && typeof bucket === "object" ? bucket : {}).forEach((raw) => {
+          const ts = Number(raw);
+          if (!Number.isFinite(ts) || ts <= 0) return;
+          timesSeen++;
+          const slot = days.find((d) => ts >= d.time && ts < d.time + dayMs);
+          if (slot) slot.count++;
+          if (ts >= weekStart) {
+            weekVotes++;
+            weekByItem.set(voteId, (weekByItem.get(voteId) || 0) + 1);
+          }
+        });
+      });
+      const bars = $("#dash-bars");
+      if (bars) {
+        const peak = Math.max(1, ...days.map((d) => d.count));
+        bars.innerHTML = days.map((d) => `
+          <div class="dash-bar${d.count ? " has-votes" : ""}" title="${d.label}: ${d.count} phiếu">
+            <span class="dash-bar-fill" style="height:${Math.round((d.count / peak) * 100)}%"></span>
+            <small>${d.label.slice(0, 2)}</small>
+          </div>`).join("");
+      }
+      const weekPill = $("#dash-week-total");
+      if (weekPill) weekPill.textContent = weekVotes ? `🔥 ${weekVotes} phiếu / 7 ngày` : "0 phiếu / 7 ngày";
+      const barsNote = $("#dash-bars-note");
+      if (barsNote) {
+        barsNote.hidden = !!timesSeen;
+        barsNote.textContent = "Chưa có dấu thời gian phiếu nào. Nếu Regina vừa publish Rules, hãy chấm thử một bài — biểu đồ sẽ có cột ngay.";
+      }
+
+      // ---- top tăng hạng tuần ----
+      const titleOf = new Map([...dashKindMap("song")].map(([k, item]) => [k, { title: item.title, kind: "song", key: k }]));
+      [...dashKindMap("anime")].forEach(([k, item]) => titleOf.set(k, { title: item.title, kind: "anime", key: k }));
+      const top = [...weekByItem.entries()]
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 5)
+        .map(([voteId, count]) => {
+          const info = titleOf.get(voteId);
+          const title = info ? info.title : voteId;
+          const href = (info && info.kind === "anime" ? "anime.html" : "index.html")
+            + "#item=" + (info && info.kind === "anime" ? "anime:" : "song:") + encodeURIComponent(voteId);
+          return `<li><a href="${esc(href)}">${esc(title)}</a><span class="dash-top-count">🔥 ${count}</span></li>`;
+        });
+      renderDashEmpty("dash-top", top.length
+        ? top.join("")
+        : `<li class="dash-empty">Tuần này chưa có phiếu nào được đóng dấu thời gian.</li>`);
+
+      // ---- cần chú ý ----
+      const flags = [];
+      const missingCover = [...songs, ...anime].filter((item) => !item.image);
+      if (missingCover.length) flags.push(`🖼️ ${missingCover.length} mục chưa có ảnh bìa: ${missingCover.slice(0, 3).map((i) => i.title).join(", ")}${missingCover.length > 3 ? "…" : ""}`);
+      const noYouTube = songs.filter((song) => !song.youtube);
+      if (noYouTube.length) flags.push(`▶ ${noYouTube.length} bài chưa có link YouTube: ${noYouTube.slice(0, 3).map((i) => i.title).join(", ")}${noYouTube.length > 3 ? "…" : ""}`);
+      const noVotes = [...songs, ...anime].filter((item) => {
+        const entry = item.key && ratings[item.key] ? ratings[item.key] : null;
+        const entryAnime = animeRatings[voteKey(item, "anime")];
+        return !(entry && entry.count) && !(entryAnime && entryAnime.count);
+      });
+      if (noVotes.length) flags.push(`🗳️ ${noVotes.length} mục chưa có lượt chấm nào: ${noVotes.slice(0, 3).map((i) => i.title).join(", ")}${noVotes.length > 3 ? "…" : ""}`);
+      if (!flags.length) flags.push("✅ Không có gì bất thường: mục nào cũng có ảnh, có link nghe và đã có phiếu.");
+      renderDashEmpty("dash-flags", flags.map((text) => `<li>${esc(text)}</li>`).join(""));
+
+      // ---- bình luận mới nhất ----
+      const recentHtml = recent.slice(0, 5).map((c) => {
+        const info = titleOf.get(c.itemKey);
+        const where = info ? info.title : (c.itemKey.startsWith("anime-") ? c.itemKey.slice(6) : c.itemKey);
+        const href = (c.itemKey.startsWith("anime-") ? "anime.html" : "index.html") + "#item="
+          + (c.itemKey.startsWith("anime-") ? "anime:" : "song:") + encodeURIComponent(c.itemKey);
+        return `<li><a href="${esc(href)}">${esc(where)}</a>
+          ${c.parent ? `<span class="dash-pill">trả lời</span>` : ""}
+          <p>${esc(c.text.slice(0, 140))}${c.text.length > 140 ? "…" : ""}</p>
+          <small>${esc(dashTimeAgo(c.at))}</small></li>`;
+      });
+      renderDashEmpty("dash-comments-list", recentHtml.length
+        ? recentHtml.join("")
+        : `<li class="dash-empty">Chưa có bình luận nào.</li>`);
+
+      showStatus(timesData ? "" : "Node `voteTimes` chưa đọc được — Regina publish Rules bản mới (có `voteTimes`) là biểu đồ tuần/tháng chạy.");
+    } catch (e) {
+      showStatus("Không tải được số liệu: " + (e && e.message ? e.message : "lỗi mạng"));
+    } finally {
+      dashBusy = false;
+    }
   }
 
   function clearFormStatus(type) {
@@ -3756,6 +3954,8 @@
     document.querySelectorAll(".panel-tab").forEach((btn) => {
       btn.addEventListener("click", () => setTab(btn.dataset.tab));
     });
+    const dashRefresh = $("#dash-refresh");
+    if (dashRefresh) dashRefresh.addEventListener("click", () => loadDashboard());
 
     document.addEventListener("click", (e) => {
       if (e.target.closest("[data-close-player]")) { closePlayer(); return; }
