@@ -16,19 +16,19 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="https://oribaka.github.io/soricia/assets/share/og-soricia.jpg">
   <title>Soricia — Khám phá & chấm điểm anime</title>
-  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=86">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=87">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/style.css?v=86">
-  <script src="data/data.js?v=86"></script>
-  <script src="data/config.js?v=86"></script>
-  <script src="assets/js/share-card.js?v=86" defer></script>
-  <script src="assets/js/achievements.js?v=86" defer></script>
-  <script src="assets/js/app.js?v=86" defer></script>
-  <script src="assets/js/easter-egg.js?v=86" defer></script>
-  <script src="assets/js/site-info.js?v=86" defer></script>
-  <script src="assets/js/global-search.js?v=86" defer></script>
+  <link rel="stylesheet" href="assets/css/style.css?v=87">
+  <script src="data/data.js?v=87"></script>
+  <script src="data/config.js?v=87"></script>
+  <script src="assets/js/share-card.js?v=87" defer></script>
+  <script src="assets/js/achievements.js?v=87" defer></script>
+  <script src="assets/js/app.js?v=87" defer></script>
+  <script src="assets/js/easter-egg.js?v=87" defer></script>
+  <script src="assets/js/site-info.js?v=87" defer></script>
+  <script src="assets/js/global-search.js?v=87" defer></script>
 </head>
 <body data-page="anime">
   <a class="skip-link" href="#main">Chuyển đến nội dung</a>
@@ -150,6 +150,7 @@
       <button class="panel-tab is-active" type="button" data-tab="song" role="tab" aria-selected="true">Bài hát</button>
       <button class="panel-tab" type="button" data-tab="anime" role="tab" aria-selected="false">Anime</button>
       <button class="panel-tab" type="button" data-tab="data" role="tab" aria-selected="false">Dữ liệu</button>
+      <button class="panel-tab" type="button" data-tab="dash" role="tab" aria-selected="false">📊 Tổng quan</button>
     </div>
 
     <div class="panel-body">
@@ -216,6 +217,36 @@
         <button class="btn btn-primary form-submit" id="anime-submit" type="submit">Thêm anime</button>
       </form>
 
+      <div class="dash" id="dash-panel" hidden>
+        <div class="dash-head">
+          <div><b>Bảng điều khiển</b><small>Đọc trực tiếp từ Firebase — chỉ chủ web thấy.</small></div>
+          <button class="btn btn-ghost" id="dash-refresh" type="button">↻ Làm mới</button>
+        </div>
+        <p class="dash-status" id="dash-status" hidden></p>
+        <div class="dash-cards">
+          <div class="dash-card"><span class="dash-k">Trong danh sách</span><b id="dash-items">—</b><small id="dash-items-sub">bài hát · anime</small></div>
+          <div class="dash-card"><span class="dash-k">Tổng phiếu</span><b id="dash-votes">—</b><small id="dash-votes-sub">của người xem</small></div>
+          <div class="dash-card"><span class="dash-k">Người đã chấm</span><b id="dash-voters">—</b><small id="dash-voters-sub">tài khoản</small></div>
+          <div class="dash-card"><span class="dash-k">Bình luận</span><b id="dash-comment-total">—</b><small id="dash-comments-sub">gồm cả trả lời</small></div>
+        </div>
+        <div class="dash-block">
+          <div class="dash-block-head"><b>Phiếu 14 ngày gần nhất</b><span id="dash-week-total" class="dash-pill">—</span></div>
+          <div class="dash-bars" id="dash-bars" aria-label="Số phiếu theo ngày"></div>
+          <p class="dash-note" id="dash-bars-note" hidden></p>
+        </div>
+        <div class="dash-block">
+          <div class="dash-block-head"><b>Top tăng hạng tuần này</b></div>
+          <ol class="dash-top" id="dash-top"></ol>
+        </div>
+        <div class="dash-block">
+          <div class="dash-block-head"><b>Cần chú ý</b></div>
+          <ul class="dash-flags" id="dash-flags"></ul>
+        </div>
+        <div class="dash-block">
+          <div class="dash-block-head"><b>Bình luận mới nhất</b></div>
+          <ul class="dash-comments" id="dash-comments-list"></ul>
+        </div>
+      </div>
       <div class="data-tools" id="data-tools" hidden>
         <p class="data-intro">Dữ liệu đang lưu trong <strong>trình duyệt của bạn</strong>. Xuất file để sao lưu, chuyển sang thiết khác, hoặc đưa lên GitHub.</p>
         <button class="btn btn-ghost" id="export-json" type="button">Tải file JSON (sao lưu)</button>
