@@ -19,6 +19,10 @@
   const CONFIG = window.SITE_CONFIG || {};
   const FIREBASE_URL = String(CONFIG.firebaseUrl || "").replace(/\/+$/, "");
   const VOTES_PATH = String(CONFIG.votesPath || "votes").replace(/^\/+|\/+$/g, "");
+  // Bảng xếp hạng tuần/tháng: mỗi phiếu được đóng dấu thời gian ở node riêng
+  // (votes/{item}/{uid} chỉ chứa số điểm nên không lưu được thời gian).
+  const VOTE_TIMES_PATH = String(CONFIG.voteTimesPath || "voteTimes").replace(/^\/+|\/+$/g, "");
+  const RECENCY_MODES = { week: 7, month: 30 };
   const COLLECTION_PATH = String(CONFIG.collectionPath || "collection").replace(/^\/+|\/+$/g, "");
   const AUTH_API_KEY = String(CONFIG.authApiKey || "").trim();
   const AUTH_ENABLED = !!FIREBASE_URL && !!AUTH_API_KEY && !/^THAY_/.test(AUTH_API_KEY);
@@ -114,6 +118,8 @@
   const voterNames = {};
   const voterNameAsked = new Set();
   let ratingsStatus = VOTES_ENABLED ? "loading" : "off";
+  let voteRecency = {}; // voteId -> { week, month, last }
+  let voteTimesAt = 0;  // lần cuối tải được dấu thời gian phiếu
   let myVotes = loadMyVotes();
   let myAnimeVotes = loadMyAnimeVotes();
   let rankTies = loadRankTies();
@@ -1831,6 +1837,7 @@
   async function loadRatings() {
     if (!VOTES_ENABLED) return;
     ratingsStatus = "loading";
+    await loadVoteTimes();
     try {
       const res = await fetch(firebaseUrl(VOTES_PATH));
       if (!res.ok) throw new Error("HTTP " + res.status);
@@ -1896,6 +1903,15 @@
         body: JSON.stringify(score)
       });
       if (!res.ok) throw new Error("HTTP " + res.status);
+      // Đóng dấu thời gian để tính bảng xếp hạng tuần/tháng.
+      // Lỗi ở bước này (ví dụ Rules chưa mở `voteTimes`) không được làm hỏng phiếu.
+      try {
+        await fetch(firebaseUrl(VOTE_TIMES_PATH + "/" + encodeURIComponent(voteId) + "/" + encodeURIComponent(viewerAuth.localId), token), {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(Date.now())
+        });
+      } catch (e) { /* bỏ qua */ }
       mine[songId] = score;
       persistMyVotes(kind);
       delete drafts[songId];
@@ -2141,6 +2157,62 @@
     return song.score == null ? -1 : (Number(fmt(song.score)) || 0);
   }
 
+  function recencyCount(item, kind, mode) {
+    const entry = voteRecency[voteKey(item, kind)];
+    return entry ? Number(entry[mode]) || 0 : 0;
+  }
+
+  function recencyChip(item, kind, mode) {
+    if (mode !== "week" && mode !== "month") return "";
+    const count = recencyCount(item, kind, mode);
+    const label = mode === "week" ? "phiếu tuần này" : "phiếu tháng này";
+    if (!count) return `<span class="recency-badge is-empty">0 ${label}</span>`;
+    return `<span class="recency-badge">🔥 ${count} ${label}</span>`;
+  }
+
+  function updateRecencyNote(kind) {
+    const el = $(kind === "anime" ? "#anime-sort-note" : "#music-sort-note");
+    if (!el) return;
+    const mode = kind === "anime" ? state.animeSort : state.songSort;
+    if (mode !== "week" && mode !== "month") { el.hidden = true; el.textContent = ""; return; }
+    const days = RECENCY_MODES[mode];
+    const from = new Date(Date.now() - days * 86400000);
+    const dd = String(from.getDate()).padStart(2, "0");
+    const mm = String(from.getMonth() + 1).padStart(2, "0");
+    el.hidden = false;
+    el.textContent = Object.keys(voteRecency).length
+      ? `Đang xếp theo số phiếu trong ${days} ngày gần nhất (từ ${dd}/${mm}). Số phiếu càng nhiều càng lên cao; hoà thì bài điểm cộng đồng cao hơn đứng trước.`
+      : `Chưa có phiếu nào được đóng dấu thời gian. Bảng xếp hạng ${mode === "week" ? "tuần" : "tháng"} sẽ có dữ liệu ngay từ phiếu đầu tiên mọi người gửi hôm nay — các phiếu cũ không có mốc thời gian nên không tính.`;
+  }
+
+  async function loadVoteTimes() {
+    if (!VOTES_ENABLED) return;
+    try {
+      const res = await fetch(firebaseUrl(VOTE_TIMES_PATH));
+      if (!res.ok) return;
+      const data = await res.json();
+      const now = Date.now();
+      const weekMs = RECENCY_MODES.week * 86400000;
+      const monthMs = RECENCY_MODES.month * 86400000;
+      const next = {};
+      Object.entries(data && typeof data === "object" ? data : {}).forEach(([voteId, voters]) => {
+        let week = 0, month = 0, last = 0;
+        Object.values(voters && typeof voters === "object" ? voters : {}).forEach((raw) => {
+          const ts = Number(raw);
+          if (!Number.isFinite(ts) || ts <= 0) return;
+          const age = now - ts;
+          if (age > monthMs) return;
+          month++;
+          if (age <= weekMs) week++;
+          if (ts > last) last = ts;
+        });
+        if (month) next[voteId] = { week, month, last };
+      });
+      voteRecency = next;
+      voteTimesAt = now;
+    } catch (e) { /* Rules chưa cho đọc voteTimes thì bỏ qua */ }
+  }
+
   function sortItems(items, mode, kind = "song") {
     const copy = [...items];
     if (mode === "rank") return copy.sort((a, b) => a.rank - b.rank);
@@ -2148,6 +2220,11 @@
     if (mode === "year") return copy.sort((a, b) => (b.year || 0) - (a.year || 0));
     if (mode === "new") return copy.sort((a, b) =>
       ((Date.parse(b.addedAt) || 0) - (Date.parse(a.addedAt) || 0)) || ((b.index || 0) - (a.index || 0)));
+    if (mode === "week" || mode === "month") {
+      return copy.sort((a, b) => recencyCount(b, kind, mode) - recencyCount(a, kind, mode)
+        || displayScore(b, "community", kind) - displayScore(a, "community", kind)
+        || tieFor(a, kind) - tieFor(b, kind));
+    }
     if (mode === "community" || mode === "score") {
       return copy.sort((a, b) => displayScore(b, mode, kind) - displayScore(a, mode, kind) || tieFor(a, kind) - tieFor(b, kind));
     }
@@ -2417,7 +2494,7 @@
     const progress = $("#music-progress");
     if (progress) progress.hidden = view !== "vote";
     if (view === "vote") {
-      if (state.songSort === "score" || state.songSort === "community") {
+      if (state.songSort === "score" || state.songSort === "community" || state.songSort === "week" || state.songSort === "month") {
         lastRankSort = state.songSort;
         state.songSort = "rank";
       }
@@ -2478,6 +2555,7 @@
           <div class="song-meta">
             <span class="genre-badge">${esc(song.genre)}</span>
             ${song.year ? `<span>${esc(song.year)}</span>` : ""}
+            ${recencyChip(song, "song", state.songSort)}
             <span class="meter" title="${song.score == null ? "Chưa chấm" : "Điểm " + fmt(song.score) + "/10"}"><span style="width:${Math.min(100, Math.max(0, (Number(song.score) || 0) * 10))}%"></span></span>
           </div>
           ${actionsFor("song", song)}
@@ -2495,6 +2573,7 @@
     }).join("");
     wireImageReveal();
 
+    updateRecencyNote("song");
     $("#music-count").textContent = String(items.length);
     const empty = $("#music-empty");
     empty.hidden = items.length > 0;
@@ -2522,7 +2601,7 @@
     const progress = $("#anime-progress");
     if (progress) progress.hidden = view !== "vote";
     if (view === "vote") {
-      if (state.animeSort === "score" || state.animeSort === "community") {
+      if (state.animeSort === "score" || state.animeSort === "community" || state.animeSort === "week" || state.animeSort === "month") {
         lastAnimeRankSort = state.animeSort;
         state.animeSort = "rank";
       }
@@ -2561,6 +2640,7 @@
             ${isNew(show) ? `<span class="new-badge">MỚI</span>` : ""}
             ${show.alt ? `<p class="anime-sub">${esc(show.alt)}</p>` : ""}
             <p class="anime-sub">${esc(meta.join(" · "))}</p>
+            ${recencyChip(show, "anime", state.animeSort) ? `<p class="anime-sub">${recencyChip(show, "anime", state.animeSort)}</p>` : ""}
             ${show.note ? `<p class="anime-note">${esc(show.note)}</p>` : ""}
             <button type="button" class="status-toggle" data-status-toggle="${esc(show.id)}">${status === "Chưa xem" ? "▶ Bắt đầu xem" : watching ? "✓ Đã xem xong" : "↺ Chưa xem"}</button>
             <button type="button" class="share-btn" data-share="anime" data-share-key="${esc(voteKey(show, "anime"))}" aria-label="Chia sẻ anime ${esc(show.title)}">🔗 Chia sẻ</button>
@@ -2572,6 +2652,7 @@
     }).join("");
     wireImageReveal();
 
+    updateRecencyNote("anime");
     $("#anime-count").textContent = String(items.length);
     const empty = $("#anime-empty");
     empty.hidden = items.length > 0;
