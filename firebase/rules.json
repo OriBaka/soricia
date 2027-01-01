@@ -50,6 +50,14 @@
           }
         }
       }
+    },
+    "voteTimes": {
+      ".read": true,
+      "$item": {
+        "$voter": {
+          ".write": "auth != null && (newData.isNumber() && newData.val() > 0 || !newData.exists()) && (auth.uid == $voter || (auth.token.email == 'fghrtyu1203@gmail.com' && !newData.exists()))"
+        }
+      }
     }
   }
 }

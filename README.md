@@ -180,6 +180,17 @@ Phần Anime dùng **cùng cơ chế 2 tab** (`Bảng xếp hạng` / `Vote anim
 
 Ngoài chip thể loại, anime có thêm chip lọc **Tất cả / Đã xem / Đang xem**. Mục mới thêm trong vòng 7 ngày có nhãn **MỚI**. Mỗi bài/anime có nút **🔗 Chia sẻ** để copy link dạng `#item=anime:<tên>` — mở link sẽ cuộn tới đúng mục. Khi chế độ Firebase đang bật, web kiểm tra phiên bản dữ liệu mỗi 30 giây và tự lấy bản mới mà không cần tải lại trang (kể cả khi bạn đang mở tab cũ).
 
+## Bảng xếp hạng tuần / tháng
+
+Ngoài **Điểm cộng đồng**, ô **Sắp xếp** có thêm **🔥 Nổi bật tuần này** và **📅 Nổi bật tháng này** (cả trang nhạc và anime): mục nào nhận nhiều phiếu trong 7 / 30 ngày gần nhất thì đứng trước, hoà thì xếp theo điểm cộng đồng. Mỗi dòng hiện chip `🔥 N phiếu tuần này` (hoặc tháng) để thấy ngay mục đang được chấm nhiều; dưới thanh công cụ có dòng ghi chú nêu rõ mốc ngày đang tính.
+
+Cách hoạt động: khi gửi/sửa điểm, web ghi thêm một dấu thời gian vào `voteTimes/{mục}/{uid}` (node riêng, vì `votes/{mục}/{uid}` chỉ chứa số điểm). Web đọc cả `votes` và `voteTimes` để tính. Nhờ vậy **không phải sửa dữ liệu phiếu cũ**.
+
+Lưu ý:
+- Các phiếu gửi **trước khi bật tính năng** không có mốc thời gian nên không được tính vào bảng tuần/tháng — bảng sẽ có dữ liệu ngay từ những phiếu đầu tiên sau đó, và ghi chú trên web nói rõ điều này.
+- Cần publish lại Rules (đã có node `voteTimes`) theo mục **Publish Rules bằng dòng lệnh** ở trên; nếu chưa publish, việc chấm điểm **vẫn chạy bình thường** (bước ghi dấu thời gian chỉ là best-effort), chỉ bảng tuần/tháng chưa có số.
+- Dấu thời gian lấy theo đồng hồ máy người gửi; sai lệch vài phút không ảnh hưởng thứ hạng.
+
 ## Tìm kiếm toàn trang và thanh điều hướng trên điện thoại
 
 - **Tìm kiếm**: nút 🔍 trên thanh tiêu đề (mọi trang) hoặc bấm phím **`/`** (hoặc **Ctrl/⌘ + K**) để mở ô tìm kiếm. Gõ **tên bài, nghệ sĩ, tên anime hoặc thể loại** — không cần dấu, không phân biệt hoa thường (`sinos de natal` vẫn ra *Sinos De Natal*). Kết quả chia nhóm 🎵 Bài hát / 🎬 Anime, mỗi dòng có điểm và bấm là nhảy tới đúng mục (`index.html?genre=…#item=song:…` hoặc `anime.html#item=anime:…`). Điều khiển bằng **↑ ↓** để chọn, **Enter** để mở, **Esc** hoặc bấm ra ngoài để đóng. Khi chưa gõ gì, ô tìm kiếm gợi ý sẵn vài mục điểm cao. Phím `/` **không** cướp chữ khi bạn đang gõ trong ô nhập liệu, và dữ liệu luôn là bản mới nhất đang hiển thị (kể cả khi dữ liệu vừa được cập nhật từ Firebase).
